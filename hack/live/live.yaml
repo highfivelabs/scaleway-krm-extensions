@@ -1,0 +1,9 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# Live tests (TestEveryKindLive, krm-rest-runtime's kindtest.Live). No
+# Scaleway account for live tests yet: no kind is run live, and none is listed.
+secret: krm-live-scaleway   # JSON: {"secretKey": "<IAM API key's secret key>"}
+target: api.scaleway.com
+
+kinds: []
