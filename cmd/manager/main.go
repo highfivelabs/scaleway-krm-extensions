@@ -6,8 +6,8 @@
 package main
 
 import (
-	extensions "github.com/highfivelabs/scaleway-krm-extensions"
 	"github.com/highfivelabs/krm-rest-runtime/manager"
+	extensions "github.com/highfivelabs/scaleway-krm-extensions"
 )
 
 func main() {
