@@ -1,0 +1,11 @@
+scaleway-krm-extensions
+Copyright 2026 High Five Labs
+
+The kinds are generated from Scaleway's public OpenAPI specifications, one per
+product, served from https://www.scaleway.com/en/developers/api/.
+hack/gen/vendor.yaml pins each file's sha256; they are downloaded at build
+time (hack/gen/fetch-specs.sh) and not committed here. The generated files
+take facts from them (paths, field names, types and sample values), not their
+descriptions.
+
+This project is not affiliated with or endorsed by Scaleway.

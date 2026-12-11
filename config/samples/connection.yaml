@@ -1,0 +1,19 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v1
+kind: Secret
+metadata:
+  name: scaleway-credentials
+  namespace: team-a
+stringData:
+  secretKey: <secret key>
+---
+apiVersion: core.scaleway.hfl.dev/v1alpha1
+kind: Connection
+metadata:
+  name: default
+  namespace: team-a
+spec:
+  baseURL: https://api.scaleway.com
+  secretRef:
+    name: scaleway-credentials

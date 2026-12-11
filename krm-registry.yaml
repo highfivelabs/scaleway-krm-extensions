@@ -1,0 +1,37 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# How krm-registry (registry.highfivelabs.dev) shows this provider. Its build
+# reads this file from main (krm-registry config.py has the format).
+schema: 1
+install:
+  - name: High Five Labs chart
+    oci: charts/scaleway-krm-extensions
+    note: >-
+      Installs the CRDs and the manager in scaleway-krm-extensions-system. Then, in each namespace that manages
+      Scaleway, a Secret (secretKey) and a Connection named default, as below;
+      objects use it unless spec.connectionRef.name names another.
+    steps: |
+      helm install scaleway-krm-extensions oci://cr.highfivelabs.dev/charts/scaleway-krm-extensions \
+        --version {version} \
+        --namespace scaleway-krm-extensions-system --create-namespace
+
+      kubectl apply -f - <<'EOF'
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: scaleway-credentials
+        namespace: team-a
+      stringData:
+        secretKey: <secret key>
+      ---
+      apiVersion: core.scaleway.hfl.dev/v1alpha1
+      kind: Connection
+      metadata:
+        name: default
+        namespace: team-a
+      spec:
+        baseURL: https://api.scaleway.com
+        secretRef:
+          name: scaleway-credentials
+      EOF

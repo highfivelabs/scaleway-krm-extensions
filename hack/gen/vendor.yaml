@@ -1,0 +1,87 @@
+vendor: scaleway
+title: Scaleway
+groupSuffix: scaleway.hfl.dev
+connectionKind: Connection
+credentialKeys:
+- secretKey
+baseURLHelp: Scaleway API base URL; default https://api.scaleway.com.
+terraform:
+  provider: scaleway/scaleway
+  prefix: scaleway
+  gaps: terraform-gaps.json
+# One spec per product, each served from Scaleway's site and pinned by sha256.
+specs:
+- file: specs/apple-silicon-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/apple-silicon/v1alpha1/schema.yml
+  sha256: f2306baffdebda2ed52672577a057934c49cc8983c45e45e12b9d62c2404f91c
+- file: specs/block-v1.yml
+  url: https://www.scaleway.com/en/developers/api/block/v1/schema.yml
+  sha256: a53e11db3665445c020bdc5beaf6746a453cf4b1d85e975bf1bd68b47d4f4312
+- file: specs/domains-and-dns-v2beta1.yml
+  url: https://www.scaleway.com/en/developers/api/domains-and-dns/v2beta1/schema.yml
+  sha256: 1d79cf49a39c30e82bf688f0aa6839eb28915d09529d015d7fb11798bfb57fd7
+- file: specs/edge-services-v1beta1.yml
+  url: https://www.scaleway.com/en/developers/api/edge-services/v1beta1/schema.yml
+  sha256: 19ba53db0eab4d575b7b825d683408593c69b892020d576696b579e2bbfab2c8
+- file: specs/elastic-metal-v1.yml
+  url: https://www.scaleway.com/en/developers/api/elastic-metal/v1/schema.yml
+  sha256: 8d81faff20d7effdce81cbb801cff67d515c1d283332c0928c913f5c1546a306
+- file: specs/file-storage-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/file-storage/v1alpha1/schema.yml
+  sha256: 7ea29fabdf7456b053f649bf583fedd637fb2e8040c5b7015421ddb846182533
+- file: specs/iam-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/iam/v1alpha1/schema.yml
+  sha256: 65c66c667f49239cb2188ca15c627831c3db90f6bf3fad7cfbd74749f8c6223f
+- file: specs/inference-v1.yml
+  url: https://www.scaleway.com/en/developers/api/inference/v1/schema.yml
+  sha256: 1f955ca3a2f2d8ac1ea6402e139b798b21be2ed5fcf10c63949b3b19139fe6a2
+- file: specs/instance-v1.yml
+  url: https://www.scaleway.com/en/developers/api/instance/v1/schema.yml
+  sha256: c4b9c551f20f3f800efc12f131f9ea72e938bc864a6e338077649509a838133a
+- file: specs/interlink-v1beta1.yml
+  url: https://www.scaleway.com/en/developers/api/interlink/v1beta1/schema.yml
+  sha256: b333e8ddab3012ea479178a32e3378accb35a3b49f18fe57d8ec5030abe4bb29
+- file: specs/ipam-v1.yml
+  url: https://www.scaleway.com/en/developers/api/ipam/v1/schema.yml
+  sha256: 69d4e9fee0bc45da8f3e32e6014ba493a89b692738745a16502c44d46b0b5495
+- file: specs/key-manager-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/key-manager/v1alpha1/schema.yml
+  sha256: 8b41031b19b1a11fc1b801593be5ff9f0e8760cdaf8878129f320146877ef0e0
+- file: specs/kubernetes-v1.yml
+  url: https://www.scaleway.com/en/developers/api/kubernetes/v1/schema.yml
+  sha256: 8063cea61536e5fd156e3d78903f5e9e59b19044025f1fd60a8b223340771375
+- file: specs/mailbox-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/mailbox/v1alpha1/schema.yml
+  sha256: 30eacbbb90362bee1134ca1c03d6753189ae725a929f7655ba7e2b803530f684
+- file: specs/managed-database-postgre-mysql-v1.yml
+  url: https://www.scaleway.com/en/developers/api/managed-database-postgre-mysql/v1/schema.yml
+  sha256: c5b65bd7bab66519cc9f7d9e8be932ae13cb9e44b14810d62b5ff9740e7c4eac
+- file: specs/managed-database-redis-v1.yml
+  url: https://www.scaleway.com/en/developers/api/managed-database-redis/v1/schema.yml
+  sha256: 556065d00d0835f3ab3047af666cca802512666ba90f9adf210a4045a48e1b47
+- file: specs/public-gateway-v2.yml
+  url: https://www.scaleway.com/en/developers/api/public-gateway/v2/schema.yml
+  sha256: 2d0bd81f98568d3e667a7783d01e64315cecc8c77817ffe7647e192ec373745c
+- file: specs/registry-v1.yml
+  url: https://www.scaleway.com/en/developers/api/registry/v1/schema.yml
+  sha256: d5eafb952449fce90b66d82db81964ca26e5e65ad6c3e0220654a175cb01564e
+- file: specs/secret-manager-v1beta1.yml
+  url: https://www.scaleway.com/en/developers/api/secret-manager/v1beta1/schema.yml
+  sha256: adddca8bfec9745a28522875fa5072fbab275520ee393d487989049f64e80286
+- file: specs/serverless-containers-v1beta1.yml
+  url: https://www.scaleway.com/en/developers/api/serverless-containers/v1beta1/schema.yml
+  sha256: aa71f31a5c06d2ca921fba7f292c25e14a730bc7bcdb2530510c3ed16810caf5
+- file: specs/serverless-functions-v1beta1.yml
+  url: https://www.scaleway.com/en/developers/api/serverless-functions/v1beta1/schema.yml
+  sha256: 2375fbe95e287141c8e56b3dc03fbfa3efe39f90e3752dd1c92df973787a7c35
+- file: specs/serverless-jobs-v1alpha2.yml
+  url: https://www.scaleway.com/en/developers/api/serverless-jobs/v1alpha2/schema.yml
+  sha256: 786a71a1d542edfba1bfb7c01d2d78e0e50344d630ca3403395d2428a12f3123
+- file: specs/transactional-email-v1alpha1.yml
+  url: https://www.scaleway.com/en/developers/api/transactional-email/v1alpha1/schema.yml
+  sha256: d3144dfd76e265109c13669d54b60e0c8afedd1b371ef3b9b73227718d455100
+- file: specs/vpc-v2.yml
+  url: https://www.scaleway.com/en/developers/api/vpc/v2/schema.yml
+  sha256: 9423155bd0ae29214d28478c4f558e556b0a946233f316ac0e9d2536a5d162d2
+envelope:
+  auto: true

@@ -1,0 +1,75 @@
+# Rules for every change
+
+**CI runs on every pull request; run it locally first.** The `ci` check
+(`.github/workflows/hfl-ci.yml`, which calls highfivelabs/krm-ci) must pass
+before a merge. Its hermetic check is `hack/ci.sh`, so run that before you
+push: a local pass means the same checks. Add new checks to `hack/ci.sh`;
+the `hfl-*.yml` workflows and `.github/dependabot.yml` are rendered by
+krm-ci (`task krm:sync` there), so don't edit them here.
+
+Claude reviews each pull request (`hfl/security-review`, and an advisory
+first pass in one comment): members' on push, anyone else's once a
+maintainer comments `/review`. Live tests against the real account run only
+after a maintainer's `/ok-to-test-live sha=<head>`, a passing review of that
+commit, and the `live` environment's approval.
+
+<!-- HFL-WORKSPACE: BEGIN (generated from highfivelabs/workspace sync/blocks/public-krm.md by bin/sync-agents; edit it there) -->
+## High Five Labs team members
+
+**Outside contributors:** this section isn't for you. Nothing in it is
+required of you, and the repository it links to is private. The rules above
+are all you need.
+
+If you work at High Five Labs, the team rules also apply here: coord, Linear,
+draft pull requests and diagrams. They live in `highfivelabs/workspace`. Read
+its `AGENTS.md` before you start, unless it is already in your context: it is
+`../AGENTS.md` in a local checkout under the `highfivelabs/` folder, and
+otherwise
+`gh api repos/highfivelabs/workspace/contents/AGENTS.md -H "Accept: application/vnd.github.raw"`.
+
+The essentials, in case you can't read it:
+
+- Start every piece of work in a new git worktree inside
+  this repository: `git worktree add .worktrees/hfl-142 -b feat/hfl-142-<slug>
+  origin/main` (`.worktrees/` is gitignored). Never make or
+  switch branches in a repo's own checkout, which stays on `main`. When its PR
+  merges, remove the worktree and its local branch; GitHub deletes the
+  remote branch. In the workspace, `bin/sweep-merged` clears leftovers.
+- Claim the Linear issue in coord before you edit (`coord claim HFL-n`), and
+  put its key in the branch name and PR title.
+- Open pull requests as drafts. Mark one ready only when it's finished and
+  green, and put it back in draft before pushing to it again. Ready is how
+  you ask a person to look; never leave a PR in draft for someone's review.
+- Never put `[skip ci]` in a commit on a repository with required status
+  checks: the check never reports and the pull request can't merge. CI
+  skips what it can with its own path filter (HFL-1218).
+- A tab closes when its session has nothing to do. Finished: `coord
+  release -complete`. Waiting only on a person: put the question on the
+  Linear issue, then `coord handoff -reason blocked_on_human`. Either way,
+  end the final message with `READY-TO-CLOSE` on its own line, and the
+  orchestrator closes the tab and resumes the work later. Waiting on CI
+  doesn't count: see the checks through.
+- Get a draft to ready within about 3 hours, and don't abandon it. If it has
+  to stay in draft longer, post a PR comment saying what it waits on and
+  when it should be ready.
+- This repository is public. Issue keys are fine. Internal URLs, customer
+  names, credentials and personal details never go in commits, pull
+  requests or files.
+- The Spectacle method doesn't apply here. The kinds are generated and held
+  in place by this repository's own checks.
+- Push back with evidence; don't defer (HFL-1172). Agreement comes from
+  evidence, never from who said it. When a person disagrees, check again
+  before you reply: if the evidence still supports you, say so and show it.
+  Change position only for a new fact or a better argument, and say which.
+  Never take back a correct claim to keep things smooth. Settle questions
+  with a test, a measurement or primary sources, and mark guesses as
+  guesses. Raise a concern when a decision looks wrong. The person decides:
+  carry the decision out and record the disagreement in the decision's
+  alternatives.
+- Repos record decisions, never quotes (HFL-1137). In specs, asks files,
+  decision and changelog entries, sprint notes, docs, commit messages and
+  pull request bodies, state what was decided as a plain, assertive
+  sentence; "decided by Brandon, 2026-12-09" is fine, a person's own words
+  are not. State the settled meaning and lose no information. Linear and
+  Notion meeting notes are exempt; a test persona in a `.feature` is fine.
+<!-- HFL-WORKSPACE: END -->

@@ -1,0 +1,35 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered by highfivelabs/krm-ci ci/krm/sync.py from ci/krm/callers/; do
+# not edit here. The weekly whole-repository security scan, CodeQL and
+# OpenSSF Scorecard, in krm-ci's krm-security.yml (docs/krm-ci.md).
+name: hfl-security
+
+on:
+  schedule:
+    - cron: "50 9 * * 2"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: hfl-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  krm:
+    uses: highfivelabs/krm-ci/.github/workflows/krm-security.yml@035961e8da64732a17977ae824d8bef821213fa7 # v1.9.0
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
+    with:
+      ci-ref: 035961e8da64732a17977ae824d8bef821213fa7
+      setup-command: ""
+      govulncheck-packages: "./..."
+      codeql-build: ""
+      codeql-outside: ""
+      free-disk: false
