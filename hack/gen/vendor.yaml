@@ -31,7 +31,7 @@ specs:
   sha256: 7ea29fabdf7456b053f649bf583fedd637fb2e8040c5b7015421ddb846182533
 - file: specs/iam-v1alpha1.yml
   url: https://www.scaleway.com/en/developers/api/iam/v1alpha1/schema.yml
-  sha256: 65c66c667f49239cb2188ca15c627831c3db90f6bf3fad7cfbd74749f8c6223f
+  sha256: 4b1003556cfd1c333436e18911882d00644dbf6e44645cc315e5de82e52d95fd
 - file: specs/inference-v1.yml
   url: https://www.scaleway.com/en/developers/api/inference/v1/schema.yml
   sha256: 1f955ca3a2f2d8ac1ea6402e139b798b21be2ed5fcf10c63949b3b19139fe6a2
@@ -40,13 +40,13 @@ specs:
   sha256: c4b9c551f20f3f800efc12f131f9ea72e938bc864a6e338077649509a838133a
 - file: specs/interlink-v1beta1.yml
   url: https://www.scaleway.com/en/developers/api/interlink/v1beta1/schema.yml
-  sha256: b333e8ddab3012ea479178a32e3378accb35a3b49f18fe57d8ec5030abe4bb29
+  sha256: 789b72b4af6b58c4ecafaff2b8703ead1b3e27762e0a026d68a69bfbe4800def
 - file: specs/ipam-v1.yml
   url: https://www.scaleway.com/en/developers/api/ipam/v1/schema.yml
   sha256: 69d4e9fee0bc45da8f3e32e6014ba493a89b692738745a16502c44d46b0b5495
 - file: specs/key-manager-v1alpha1.yml
   url: https://www.scaleway.com/en/developers/api/key-manager/v1alpha1/schema.yml
-  sha256: 8b41031b19b1a11fc1b801593be5ff9f0e8760cdaf8878129f320146877ef0e0
+  sha256: 30a476679cb82d2795f260f3c781b0e5323422481005cc8d659c8393e2031acb
 - file: specs/kubernetes-v1.yml
   url: https://www.scaleway.com/en/developers/api/kubernetes/v1/schema.yml
   sha256: 8063cea61536e5fd156e3d78903f5e9e59b19044025f1fd60a8b223340771375
@@ -64,7 +64,7 @@ specs:
   sha256: 2d0bd81f98568d3e667a7783d01e64315cecc8c77817ffe7647e192ec373745c
 - file: specs/registry-v1.yml
   url: https://www.scaleway.com/en/developers/api/registry/v1/schema.yml
-  sha256: d5eafb952449fce90b66d82db81964ca26e5e65ad6c3e0220654a175cb01564e
+  sha256: 50163064a482ac1561fdd5cb0d53c3420c934b82f062f2cb0a8d02a7e2a71c4e
 - file: specs/secret-manager-v1beta1.yml
   url: https://www.scaleway.com/en/developers/api/secret-manager/v1beta1/schema.yml
   sha256: adddca8bfec9745a28522875fa5072fbab275520ee393d487989049f64e80286
