@@ -49,7 +49,7 @@ specs:
   sha256: 30a476679cb82d2795f260f3c781b0e5323422481005cc8d659c8393e2031acb
 - file: specs/kubernetes-v1.yml
   url: https://www.scaleway.com/en/developers/api/kubernetes/v1/schema.yml
-  sha256: 8063cea61536e5fd156e3d78903f5e9e59b19044025f1fd60a8b223340771375
+  sha256: 0b4aa5f607e8de24563d028688efd893473fb195e6add15c1be735b8e951347f
 - file: specs/mailbox-v1alpha1.yml
   url: https://www.scaleway.com/en/developers/api/mailbox/v1alpha1/schema.yml
   sha256: 30eacbbb90362bee1134ca1c03d6753189ae725a929f7655ba7e2b803530f684
@@ -79,7 +79,7 @@ specs:
   sha256: 786a71a1d542edfba1bfb7c01d2d78e0e50344d630ca3403395d2428a12f3123
 - file: specs/transactional-email-v1alpha1.yml
   url: https://www.scaleway.com/en/developers/api/transactional-email/v1alpha1/schema.yml
-  sha256: d3144dfd76e265109c13669d54b60e0c8afedd1b371ef3b9b73227718d455100
+  sha256: a0dfd560cc13e8d9ec620ffd1311cbb99e1faa7b6953930b0aa1c950bedd4297
 - file: specs/vpc-v2.yml
   url: https://www.scaleway.com/en/developers/api/vpc/v2/schema.yml
   sha256: 9423155bd0ae29214d28478c4f558e556b0a946233f316ac0e9d2536a5d162d2
