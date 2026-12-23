@@ -117,7 +117,8 @@ overrides:
     # A link that anyone who holds it can download the backup from.
     /rdb/v1/regions/{region}/backups/{database_backup_id}: [download_url]
     # Tokens and passwords that reads answer.
-    /apple-silicon/v1alpha1/zones/{zone}/servers/{server_id}: [sudo_password, runner_configuration.token]
+    # vnc_url has the password in it.
+    /apple-silicon/v1alpha1/zones/{zone}/servers/{server_id}: [sudo_password, vnc_url, runner_configuration.token]
     /apple-silicon/v1alpha1/zones/{zone}/runners/{runner_id}: [configuration.github_configuration.token, configuration.gitlab_configuration.token]
     /baremetal/v1/zones/{zone}/servers/{server_id}: [rescue_server.password]
   settle:
@@ -150,7 +151,7 @@ overrides:
     /serverless-jobs/v1alpha2/regions/{region}/triggers/{trigger_id}: [job_definition_id]
     /k8s/v1/regions/{region}/clusters/{cluster_id}: [cni, organization_id, pod_cidr, pools, private_network_id, project_id, service_cidr, service_dns_ip]
     /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}: [filesystem_id, project_id]
-    /instance/v1/zones/{zone}/ips/{ip}: [organization, project]
+    /instance/v1/zones/{zone}/ips/{ip}: [organization, project, type]
     /ipam/v1/regions/{region}/ips/{ip_id}: [address, is_ipv6, project_id, resource, source]
     /rdb/v1/regions/{region}/backups/{database_backup_id}: [database_name, instance_id]
     /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}: [domain_id, project_id]
@@ -209,6 +210,7 @@ describe:
     spec.member: Used only to create the user. Set this or email, not both.
   InstanceIp:
     spec.server: The ID of the server it is attached to.
+    spec.type: Fixed.
   IpamIp:
     spec.source: Fixed. Name one source.
     spec.address: Fixed. Without the network's length. Only a private network lets you choose.

@@ -104,6 +104,7 @@ kinds:
   secretOutputs:
   - runner_configuration.token
   - sudo_password
+  - vnc_url
   readiness: fake
 - kind: BaremetalServer
   group: baremetal.scaleway.hfl.dev
@@ -1141,6 +1142,7 @@ kinds:
   createOnly:
   - organization
   - project
+  - type
   compare:
     server: slugObject
   envelope: ip

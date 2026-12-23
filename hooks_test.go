@@ -45,6 +45,10 @@ func TestPolicyRules(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			var put map[string]any
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodGet && r.URL.Path == "/iam/v1alpha1/policies/p" {
+					_, _ = fmt.Fprint(w, `{"id":"p"}`)
+					return
+				}
 				if r.URL.Path != rulesPath {
 					t.Errorf("%s %s", r.Method, r.URL)
 				}
@@ -81,6 +85,66 @@ func TestPolicyRules(t *testing.T) {
 			}
 			if c.put && (put["policy_id"] != "p" || !reflect.DeepEqual(put["rules"], body["rules"])) {
 				t.Errorf("wrote %v, want the spec's rules", put)
+			}
+		})
+	}
+}
+
+// An edit of both the principal and the rules never gives either principal
+// the other's rules: the policy has none while it moves, and keeps none if
+// the move fails.
+func TestPolicyRulesFollowThePrincipal(t *testing.T) {
+	const rules = `[{"permission_set_names":["Admin"],"organization_id":"o"}]`
+	for _, c := range []struct {
+		name, spec, now string
+		refused         bool
+		want            []string
+	}{
+		{"moved", `{"application_id":"b","rules":` + rules + `}`, `{"application_id":"a","user_id":null}`, false,
+			[]string{"PUT []", `PATCH {"application_id":"b"}`, "PUT " + `[{"organization_id":"o","permission_set_names":["Admin"]}]`}},
+		{"another kind of principal, refused", `{"group_id":"g","rules":` + rules + `}`, `{"application_id":"a","group_id":null}`, true,
+			[]string{"PUT []", `PATCH {"group_id":"g"}`}},
+		{"the same principal", `{"application_id":"a","rules":` + rules + `}`, `{"application_id":"a"}`, false,
+			[]string{"PUT " + `[{"organization_id":"o","permission_set_names":["Admin"]}]`}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var calls []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var sent map[string]any
+				if r.Method != http.MethodGet {
+					if err := json.NewDecoder(r.Body).Decode(&sent); err != nil {
+						t.Error(err)
+					}
+				}
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == rulesPath:
+					_, _ = fmt.Fprint(w, `{"rules":[{"permission_set_names":["ReadOnly"],"organization_id":"o"}]}`)
+				case r.Method == http.MethodGet:
+					_, _ = fmt.Fprint(w, c.now)
+				case r.Method == http.MethodPut:
+					data, _ := json.Marshal(sent["rules"])
+					calls = append(calls, "PUT "+string(data))
+					_, _ = fmt.Fprint(w, `{}`)
+				default:
+					data, _ := json.Marshal(sent)
+					calls = append(calls, r.Method+" "+string(data))
+					if c.refused {
+						w.WriteHeader(http.StatusBadRequest)
+					}
+					_, _ = fmt.Fprint(w, `{}`)
+				}
+			}))
+			defer srv.Close()
+			var body map[string]any
+			if err := json.Unmarshal([]byte(c.spec), &body); err != nil {
+				t.Fatal(err)
+			}
+			api := rest.New(Vendor, srv.URL, map[string]string{"secretKey": "k"})
+			if err := policyRules(t.Context(), api, nil, map[string]string{"policy_id": "p"}, body); (err != nil) != c.refused {
+				t.Fatal(err)
+			}
+			if !slices.Equal(calls, c.want) {
+				t.Errorf("made %q, want %q", calls, c.want)
 			}
 		})
 	}

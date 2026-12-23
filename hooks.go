@@ -38,7 +38,9 @@ func policyRules(ctx context.Context, api *rest.Client, _ *descriptor.Kind, para
 	}
 	have, err := readRules(ctx, api, id)
 	if err == nil && !sameRules(want, have) {
-		_, err = api.Do(ctx, http.MethodPut, rulesPath, map[string]any{"policy_id": id, "rules": want})
+		if err = movePrincipal(ctx, api, id, body); err == nil {
+			err = writeRules(ctx, api, id, want)
+		}
 	}
 	if errors.Is(err, rest.ErrNotFound) {
 		return nil // the policy is gone: made again, with its rules
@@ -47,6 +49,40 @@ func policyRules(ctx context.Context, api *rest.Client, _ *descriptor.Kind, para
 		return fmt.Errorf("spec.rules: %w", err)
 	}
 	return nil
+}
+
+// principals are the fields that say whom a policy is for: one is set.
+var principals = []string{"user_id", "group_id", "application_id", "no_principal"}
+
+// movePrincipal gives a policy whose rules are about to change the spec's
+// principal, if it has another. The policy has no rules on the way: the old
+// principal never gets the new ones, nor the new principal the old ones.
+func movePrincipal(ctx context.Context, api *rest.Client, id string, body map[string]any) error {
+	to := map[string]any{}
+	for _, f := range principals {
+		if v, ok := body[f]; ok {
+			to[f] = v
+		}
+	}
+	path := "/iam/v1alpha1/policies/" + url.PathEscape(id)
+	resp, err := api.Do(ctx, http.MethodGet, path, nil)
+	if err != nil {
+		return err
+	}
+	if now, _ := resp.(map[string]any); reconciler.Drift(to, now, nil) == "" {
+		return nil
+	}
+	if err := writeRules(ctx, api, id, []any{}); err != nil {
+		return err
+	}
+	_, err = api.Do(ctx, http.MethodPatch, path, to)
+	return err
+}
+
+// writeRules replaces every rule of a policy.
+func writeRules(ctx context.Context, api *rest.Client, policy string, rules []any) error {
+	_, err := api.Do(ctx, http.MethodPut, rulesPath, map[string]any{"policy_id": policy, "rules": rules})
+	return err
 }
 
 // readRules is every rule of a policy.

@@ -91,7 +91,8 @@ What to know of some of them:
   set it from the start. The others are a `DomainSslCertificate`'s
   `private_key`, an `RdbDatabaseBackup`'s `download_url`, a `BaremetalServer`'s
   rescue password, a `ContainerToken`'s and a `FunctionToken`'s `token`, and
-  the passwords and tokens of `AppleSiliconServer` and `AppleSiliconRunner`.
+  the passwords and tokens of `AppleSiliconServer` (its `vnc_url` has the
+  password in it) and `AppleSiliconRunner`.
 - **`IamPolicy`** holds the policy's whole list of rules, and puts back a rule
   changed elsewhere. With `krm.hfl.dev/reconcile-policy: observe`, a
   difference in the rules is not reported.

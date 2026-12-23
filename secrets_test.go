@@ -13,7 +13,7 @@ import (
 
 // A secret the API answers is a secret output, so it never goes in a status.
 func TestAnsweredSecretsAreSecretOutputs(t *testing.T) {
-	secret := regexp.MustCompile(`(^|_)(password|private_key|secret_key|token|download_url)$`)
+	secret := regexp.MustCompile(`(^|_)(password|private_key|secret_key|token|download_url|vnc_url)$`)
 	file, err := descriptor.Parse(Types)
 	if err != nil {
 		t.Fatal(err)
