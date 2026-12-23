@@ -5,8 +5,8 @@ metadata:
   name: instanceips.instance.scaleway.hfl.dev
   annotations:
     hfl.dev/terraform: scaleway_instance_ip
-    hfl.dev/api-path: /instance/v1/zones/{zone}/snapshots/{snapshot_id}
-    hfl.dev/readiness: draft
+    hfl.dev/api-path: /instance/v1/zones/{zone}/ips/{ip}
+    hfl.dev/readiness: fake
 spec:
   group: instance.scaleway.hfl.dev
   scope: Namespaced
@@ -37,7 +37,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "InstanceIp: DRAFT for Terraform's scaleway_instance_ip, not reconciled (no controller runs for it). Open items: path: the best match /instance/v1/zones/{zone}/snapshots lacks the words ip; confirm it is this resource; path: /instance/v1/zones/{zone}/snapshots/{snapshot_id} is InstanceSnapshot's already; a second kind there needs overrides.map or creates; fields from Terraform schema; confirm against API: type"
+        description: "InstanceIp: crud resource at /instance/v1/zones/{zone}/ips/{ip}. Terraform equivalent: scaleway_instance_ip. Fields keep the API's own names."
         properties:
           apiVersion:
             type: string
@@ -50,20 +50,28 @@ spec:
             properties:
               zone:
                 type: string
-                description: Fills {zone} in the API path; Terraform's zone.
-              snapshot_id:
+                description: Fills {zone} in /instance/v1/zones/{zone}/ips/{ip}.
+              organization:
+                nullable: true
                 type: string
-                description: Fills {snapshot_id} in the API path.
               project:
                 nullable: true
                 type: string
               tags:
-                nullable: true
                 type: array
                 items:
-                  x-kubernetes-preserve-unknown-fields: true
+                  type: string
+              server:
+                nullable: true
+                type: string
+                description: The ID of the server it is attached to.
               type:
                 type: string
+                enum:
+                - unknown_iptype
+                - routed_ipv4
+                - routed_ipv6
+                description: Fixed.
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -103,9 +111,9 @@ spec:
                     fieldPath:
                       type: string
                       description: Default status.id.
-            required:
-            - snapshot_id
-            - zone
+            x-kubernetes-validations:
+            - rule: has(self.zone) || (has(self.fieldRefs) && 'zone' in self.fieldRefs)
+              message: spec.zone is required (or set it from spec.fieldRefs.zone)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true
@@ -119,7 +127,6 @@ spec:
               atProvider:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
-                description: "What the API answers. Terraform's computed attributes: address, organization_id, prefix, reverse, server_id"
               conditions:
                 type: array
                 items:

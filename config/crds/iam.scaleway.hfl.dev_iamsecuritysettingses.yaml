@@ -2,19 +2,18 @@
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: vpcpublicgatewaypatrules.vpc.scaleway.hfl.dev
+  name: iamsecuritysettingses.iam.scaleway.hfl.dev
   annotations:
-    hfl.dev/terraform: scaleway_vpc_public_gateway_pat_rule
-    hfl.dev/api-path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
-    hfl.dev/readiness: draft
+    hfl.dev/api-path: /iam/v1alpha1/organizations/{organization_id}/security-settings
+    hfl.dev/readiness: fake
 spec:
-  group: vpc.scaleway.hfl.dev
+  group: iam.scaleway.hfl.dev
   scope: Namespaced
   names:
-    kind: VpcPublicGatewayPatRule
-    listKind: VpcPublicGatewayPatRuleList
-    plural: vpcpublicgatewaypatrules
-    singular: vpcpublicgatewaypatrule
+    kind: IamSecuritySettings
+    listKind: IamSecuritySettingsList
+    plural: iamsecuritysettingses
+    singular: iamsecuritysettings
     categories:
     - hfl
     - scaleway
@@ -37,7 +36,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "VpcPublicGatewayPatRule: DRAFT for Terraform's scaleway_vpc_public_gateway_pat_rule, not reconciled (no controller runs for it). Open items: path: the best match /vpc-gw/v2/zones/{zone}/pat-rules lacks the words gateway, public; confirm it is this resource"
+        description: "IamSecuritySettings: settings resource at /iam/v1alpha1/organizations/{organization_id}/security-settings. Fields keep the API's own names."
         properties:
           apiVersion:
             type: string
@@ -48,27 +47,24 @@ spec:
           spec:
             type: object
             properties:
-              zone:
+              organization_id:
                 type: string
-                description: Fills {zone} in the API path; Terraform's zone.
-              pat_rule_id:
+                description: Fills {organization_id} in /iam/v1alpha1/organizations/{organization_id}/security-settings.
+              enforce_password_renewal:
+                nullable: true
+                type: boolean
+              grace_period_duration:
+                nullable: true
                 type: string
-                description: Fills {pat_rule_id} in the API path.
-              gateway_id:
-                type: string
-              private_ip:
-                type: string
-              private_port:
+              login_attempts_before_locked:
+                nullable: true
                 type: integer
-              protocol:
+              max_login_session_duration:
+                nullable: true
                 type: string
-                enum:
-                - unknown_protocol
-                - both
-                - tcp
-                - udp
-              public_port:
-                type: integer
+              max_api_key_expiration_duration:
+                nullable: true
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -108,13 +104,9 @@ spec:
                     fieldPath:
                       type: string
                       description: Default status.id.
-            required:
-            - gateway_id
-            - pat_rule_id
-            - private_ip
-            - private_port
-            - public_port
-            - zone
+            x-kubernetes-validations:
+            - rule: has(self.organization_id) || (has(self.fieldRefs) && 'organization_id' in self.fieldRefs)
+              message: spec.organization_id is required (or set it from spec.fieldRefs.organization_id)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true
@@ -128,7 +120,6 @@ spec:
               atProvider:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
-                description: "What the API answers. Terraform's computed attributes: created_at, organization_id, srn, updated_at"
               conditions:
                 type: array
                 items:

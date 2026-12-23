@@ -126,9 +126,29 @@ spec:
                 nullable: true
                 type: integer
               scaling_option:
-                x-kubernetes-preserve-unknown-fields: true
+                type: object
+                properties:
+                  concurrent_requests_threshold:
+                    nullable: true
+                    type: integer
+                  cpu_usage_threshold:
+                    nullable: true
+                    type: integer
+                  memory_usage_threshold:
+                    nullable: true
+                    type: integer
               health_check:
-                x-kubernetes-preserve-unknown-fields: true
+                type: object
+                properties:
+                  http:
+                    x-kubernetes-preserve-unknown-fields: true
+                  tcp:
+                    x-kubernetes-preserve-unknown-fields: true
+                  failure_threshold:
+                    type: integer
+                  interval:
+                    nullable: true
+                    type: string
               tags:
                 type: array
                 items:

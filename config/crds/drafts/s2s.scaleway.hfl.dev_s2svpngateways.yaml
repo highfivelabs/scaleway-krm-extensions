@@ -37,7 +37,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "S2sVpnGateway: DRAFT for Terraform's scaleway_s2s_vpn_gateway, not reconciled (no controller runs for it). Open items: path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words s2s, vpn; confirm it is this resource; fields from Terraform schema; confirm against API: gatewayType, ipamPrivateIpv4Id, ipamPrivateIpv6Id, privateNetworkId, publicConfig, region"
+        description: "S2sVpnGateway: DRAFT for Terraform's scaleway_s2s_vpn_gateway, not reconciled (no controller runs for it). Open items: path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words s2s, vpn; confirm it is this resource; path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates; fields from Terraform schema; confirm against API: gatewayType, ipamPrivateIpv4Id, ipamPrivateIpv6Id, privateNetworkId, publicConfig, region"
         properties:
           apiVersion:
             type: string

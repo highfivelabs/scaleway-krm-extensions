@@ -95,6 +95,7 @@ rules:
   - datawarehouseusers
   - domainrecords
   - domainregistrations
+  - domainsslcertificates
   - domainzones
   - edgeservicesbackendstages
   - edgeservicescachestages
@@ -106,6 +107,7 @@ rules:
   - edgeservicestlsstages
   - edgeserviceswafstages
   - filefilesystems
+  - filesnapshots
   - flexibleipmacaddresses
   - flexibleips
   - functioncrons
@@ -123,6 +125,7 @@ rules:
   - iamsamls
   - iamscims
   - iamscimtokens
+  - iamsecuritysettingses
   - iamsshkeys
   - iamusers
   - inferencedeployments
@@ -148,6 +151,7 @@ rules:
   - ipamipreversednses
   - ipamips
   - jobdefinitions
+  - jobsecrets
   - jobtriggers
   - k8sacls
   - k8sclusters
@@ -167,6 +171,7 @@ rules:
   - mailboxdomains
   - mailboxes
   - mailboxforwardings
+  - mailboxforwardingsettingses
   - messageqdeployments
   - messagequsers
   - mnqnatsaccounts
@@ -211,6 +216,8 @@ rules:
   - temblockedlists
   - temdomains
   - temdomainvalidations
+  - temoffersubscriptions
+  - temprojectsettingses
   - temwebhooks
   - vpcacls
   - vpcconnectors
@@ -312,6 +319,7 @@ rules:
   - datawarehouseusers/status
   - domainrecords/status
   - domainregistrations/status
+  - domainsslcertificates/status
   - domainzones/status
   - edgeservicesbackendstages/status
   - edgeservicescachestages/status
@@ -323,6 +331,7 @@ rules:
   - edgeservicestlsstages/status
   - edgeserviceswafstages/status
   - filefilesystems/status
+  - filesnapshots/status
   - flexibleipmacaddresses/status
   - flexibleips/status
   - functioncrons/status
@@ -340,6 +349,7 @@ rules:
   - iamsamls/status
   - iamscims/status
   - iamscimtokens/status
+  - iamsecuritysettingses/status
   - iamsshkeys/status
   - iamusers/status
   - inferencedeployments/status
@@ -365,6 +375,7 @@ rules:
   - ipamipreversednses/status
   - ipamips/status
   - jobdefinitions/status
+  - jobsecrets/status
   - jobtriggers/status
   - k8sacls/status
   - k8sclusters/status
@@ -384,6 +395,7 @@ rules:
   - mailboxdomains/status
   - mailboxes/status
   - mailboxforwardings/status
+  - mailboxforwardingsettingses/status
   - messageqdeployments/status
   - messagequsers/status
   - mnqnatsaccounts/status
@@ -428,6 +440,8 @@ rules:
   - temblockedlists/status
   - temdomains/status
   - temdomainvalidations/status
+  - temoffersubscriptions/status
+  - temprojectsettingses/status
   - temwebhooks/status
   - vpcacls/status
   - vpcconnectors/status
@@ -527,6 +541,7 @@ rules:
   - datawarehouseusers/finalizers
   - domainrecords/finalizers
   - domainregistrations/finalizers
+  - domainsslcertificates/finalizers
   - domainzones/finalizers
   - edgeservicesbackendstages/finalizers
   - edgeservicescachestages/finalizers
@@ -538,6 +553,7 @@ rules:
   - edgeservicestlsstages/finalizers
   - edgeserviceswafstages/finalizers
   - filefilesystems/finalizers
+  - filesnapshots/finalizers
   - flexibleipmacaddresses/finalizers
   - flexibleips/finalizers
   - functioncrons/finalizers
@@ -555,6 +571,7 @@ rules:
   - iamsamls/finalizers
   - iamscims/finalizers
   - iamscimtokens/finalizers
+  - iamsecuritysettingses/finalizers
   - iamsshkeys/finalizers
   - iamusers/finalizers
   - inferencedeployments/finalizers
@@ -580,6 +597,7 @@ rules:
   - ipamipreversednses/finalizers
   - ipamips/finalizers
   - jobdefinitions/finalizers
+  - jobsecrets/finalizers
   - jobtriggers/finalizers
   - k8sacls/finalizers
   - k8sclusters/finalizers
@@ -599,6 +617,7 @@ rules:
   - mailboxdomains/finalizers
   - mailboxes/finalizers
   - mailboxforwardings/finalizers
+  - mailboxforwardingsettingses/finalizers
   - messageqdeployments/finalizers
   - messagequsers/finalizers
   - mnqnatsaccounts/finalizers
@@ -643,6 +662,8 @@ rules:
   - temblockedlists/finalizers
   - temdomains/finalizers
   - temdomainvalidations/finalizers
+  - temoffersubscriptions/finalizers
+  - temprojectsettingses/finalizers
   - temwebhooks/finalizers
   - vpcacls/finalizers
   - vpcconnectors/finalizers

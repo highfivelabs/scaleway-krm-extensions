@@ -150,7 +150,7 @@ spec:
                       description: Default status.id.
               writeSecretRef:
                 type: object
-                description: "A Secret in this namespace to write what the API answers in sudo_password to, one key each; this object owns it. The API may answer them only when it creates the resource: without this they are lost. They are never in the status."
+                description: "A Secret in this namespace to write what the API answers in runner_configuration.token, sudo_password, vnc_url to, one key each; this object owns it. The API may answer them only when it creates the resource: without this they are lost. They are never in the status."
                 properties:
                   name:
                     type: string

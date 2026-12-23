@@ -48,6 +48,52 @@ spec:
           spec:
             type: object
             properties:
+              name:
+                type: string
+              description:
+                type: string
+              organization_id:
+                type: string
+              rules:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    permission_set_names:
+                      nullable: true
+                      type: array
+                      items:
+                        x-kubernetes-preserve-unknown-fields: true
+                    condition:
+                      type: string
+                    project_ids:
+                      nullable: true
+                      type: array
+                      items:
+                        x-kubernetes-preserve-unknown-fields: true
+                    organization_id:
+                      nullable: true
+                      type: string
+                    deny:
+                      type: boolean
+                description: The whole list. A rule added elsewhere is removed at the next sync. Left out, the policy's rules are left as they are.
+              tags:
+                type: array
+                items:
+                  type: string
+              user_id:
+                nullable: true
+                type: string
+              group_id:
+                nullable: true
+                type: string
+              application_id:
+                nullable: true
+                type: string
+              no_principal:
+                nullable: true
+                type: boolean
+                description: Set exactly one of no_principal, user_id, group_id and application_id.
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -87,6 +133,9 @@ spec:
                     fieldPath:
                       type: string
                       description: Default status.id.
+            x-kubernetes-validations:
+            - rule: has(self.name) || (has(self.fieldRefs) && 'name' in self.fieldRefs) || (has(self.secretRefs) && 'name' in self.secretRefs)
+              message: spec.name is required (or set it from spec.fieldRefs.name or spec.secretRefs.name)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true

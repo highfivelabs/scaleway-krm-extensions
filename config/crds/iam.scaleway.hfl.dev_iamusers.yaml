@@ -48,6 +48,18 @@ spec:
           spec:
             type: object
             properties:
+              organization_id:
+                type: string
+              email:
+                nullable: true
+                type: string
+              tags:
+                type: array
+                items:
+                  type: string
+              member:
+                x-kubernetes-preserve-unknown-fields: true
+                description: Used only to create the user. Set this or email, not both.
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -87,6 +99,9 @@ spec:
                     fieldPath:
                       type: string
                       description: Default status.id.
+            x-kubernetes-validations:
+            - rule: has(self.organization_id) || (has(self.fieldRefs) && 'organization_id' in self.fieldRefs) || (has(self.secretRefs) && 'organization_id' in self.secretRefs)
+              message: spec.organization_id is required (or set it from spec.fieldRefs.organization_id or spec.secretRefs.organization_id)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true

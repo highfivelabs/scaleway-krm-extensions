@@ -42,7 +42,6 @@ resources:
 - iam.scaleway.hfl.dev_iamscims.yaml
 - iam.scaleway.hfl.dev_iamscimtokens.yaml
 - instance.scaleway.hfl.dev_instanceipreversednses.yaml
-- instance.scaleway.hfl.dev_instanceips.yaml
 - instance.scaleway.hfl.dev_instancetemplates.yaml
 - instance.scaleway.hfl.dev_instanceuserdatas.yaml
 - iot.scaleway.hfl.dev_iotdevices.yaml
@@ -50,7 +49,6 @@ resources:
 - iot.scaleway.hfl.dev_iotnetworks.yaml
 - iot.scaleway.hfl.dev_iotroutes.yaml
 - ipam.scaleway.hfl.dev_ipamipreversednses.yaml
-- ipam.scaleway.hfl.dev_ipamips.yaml
 - k8s.scaleway.hfl.dev_k8sacls.yaml
 - k8s.scaleway.hfl.dev_k8spools.yaml
 - kafka.scaleway.hfl.dev_kafkaclusters.yaml
@@ -89,7 +87,6 @@ resources:
 - opensearch.scaleway.hfl.dev_opensearchusers.yaml
 - partner.scaleway.hfl.dev_partnerorganizations.yaml
 - rdb.scaleway.hfl.dev_rdbacls.yaml
-- rdb.scaleway.hfl.dev_rdbdatabasebackups.yaml
 - rdb.scaleway.hfl.dev_rdbdatabases.yaml
 - rdb.scaleway.hfl.dev_rdbsnapshots.yaml
 - rdb.scaleway.hfl.dev_rdbusers.yaml
@@ -101,11 +98,7 @@ resources:
 - tem.scaleway.hfl.dev_temblockedlists.yaml
 - tem.scaleway.hfl.dev_temdomains.yaml
 - tem.scaleway.hfl.dev_temdomainvalidations.yaml
-- tem.scaleway.hfl.dev_temwebhooks.yaml
 - vpc.scaleway.hfl.dev_vpcpublicgatewaydhcpreservations.yaml
 - vpc.scaleway.hfl.dev_vpcpublicgatewaydhcps.yaml
 - vpc.scaleway.hfl.dev_vpcpublicgatewayipreversednses.yaml
-- vpc.scaleway.hfl.dev_vpcpublicgatewayips.yaml
-- vpc.scaleway.hfl.dev_vpcpublicgatewaypatrules.yaml
-- vpc.scaleway.hfl.dev_vpcpublicgateways.yaml
 - webhosting.scaleway.hfl.dev_webhostings.yaml
