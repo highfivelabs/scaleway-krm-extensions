@@ -151,15 +151,64 @@ func TestPolicyRulesFollowThePrincipal(t *testing.T) {
 }
 
 // A policy deleted elsewhere is made again, and any other failure stops the
-// sync: rules that were not written are never passed over.
+// sync: rules that were not written are never passed over. That is so for a
+// 404 too, where what is missing is something the spec names.
 func TestPolicyRulesFail(t *testing.T) {
-	for status, fails := range map[int]bool{http.StatusNotFound: false, http.StatusForbidden: true} {
-		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
-		api := rest.New(Vendor, srv.URL, map[string]string{"secretKey": "k"})
-		err := policyRules(t.Context(), api, nil, map[string]string{"policy_id": "p"}, map[string]any{"rules": []any{}})
-		if (err != nil) != fails {
-			t.Errorf("status %d: %v", status, err)
-		}
-		srv.Close()
+	const move = `{"application_id":"b","rules":[{"permission_set_names":["A"],"organization_id":"o"}]}`
+	const same = `{"application_id":"a","rules":[{"permission_set_names":["A"],"organization_id":"o"}]}`
+	for _, c := range []struct {
+		name, spec string
+		refuse     func(r *http.Request, puts int) int // a status, or 0
+		fails      string
+	}{
+		{"no policy", same, func(*http.Request, int) int { return http.StatusNotFound }, ""},
+		{"no policy, but an empty list of its rules", same, func(r *http.Request, _ int) int {
+			if r.URL.Path != rulesPath {
+				return http.StatusNotFound
+			}
+			return 0
+		}, ""},
+		{"no right to read", same, func(*http.Request, int) int { return http.StatusForbidden }, "spec.rules: "},
+		{"rules that name what is not there", same, func(r *http.Request, _ int) int {
+			if r.Method == http.MethodPut {
+				return http.StatusNotFound
+			}
+			return 0
+		}, "spec.rules: "},
+		{"a principal that is not there", move, func(r *http.Request, _ int) int {
+			if r.Method == http.MethodPatch {
+				return http.StatusNotFound
+			}
+			return 0
+		}, "the policy has no rules until this succeeds"},
+		{"a principal that is, with rules refused", move, func(r *http.Request, puts int) int {
+			if r.Method == http.MethodPut && puts == 2 {
+				return http.StatusBadRequest
+			}
+			return 0
+		}, "the policy has no rules until this succeeds"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			puts := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPut {
+					puts++
+				}
+				if status := c.refuse(r, puts); status != 0 {
+					w.WriteHeader(status)
+				}
+				_, _ = fmt.Fprint(w, `{"application_id":"a","rules":[]}`)
+			}))
+			defer srv.Close()
+			var body map[string]any
+			if err := json.Unmarshal([]byte(c.spec), &body); err != nil {
+				t.Fatal(err)
+			}
+			api := rest.New(Vendor, srv.URL, map[string]string{"secretKey": "k"})
+			err := policyRules(t.Context(), api, nil, map[string]string{"policy_id": "p"}, body)
+			if (err != nil) != (c.fails != "") || err != nil && !strings.Contains(err.Error(), c.fails) {
+				t.Errorf("error %v, want %q", err, c.fails)
+			}
+		})
 	}
 }

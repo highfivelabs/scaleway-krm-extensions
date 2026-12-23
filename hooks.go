@@ -37,10 +37,12 @@ func policyRules(ctx context.Context, api *rest.Client, _ *descriptor.Kind, para
 		return nil // to be created, with its rules; or the spec leaves them alone
 	}
 	have, err := readRules(ctx, api, id)
-	if err == nil && !sameRules(want, have) {
-		if err = movePrincipal(ctx, api, id, body); err == nil {
-			err = writeRules(ctx, api, id, want)
-		}
+	if err == nil && sameRules(want, have) {
+		return nil
+	}
+	var now any
+	if err == nil {
+		now, err = api.Do(ctx, http.MethodGet, policyPath(id), nil)
 	}
 	if errors.Is(err, rest.ErrNotFound) {
 		return nil // the policy is gone: made again, with its rules
@@ -48,35 +50,45 @@ func policyRules(ctx context.Context, api *rest.Client, _ *descriptor.Kind, para
 	if err != nil {
 		return fmt.Errorf("spec.rules: %w", err)
 	}
+	// From here a 404 is of something the spec names, not of the policy.
+	policy, _ := now.(map[string]any)
+	moved, err := movePrincipal(ctx, api, id, policy, body)
+	if err == nil {
+		err = writeRules(ctx, api, id, want)
+	}
+	if err != nil && moved {
+		return fmt.Errorf("spec.rules: the principal changes with the rules, and the policy has no rules until this succeeds: %w", err)
+	}
+	if err != nil {
+		return fmt.Errorf("spec.rules: %w", err)
+	}
 	return nil
 }
+
+func policyPath(id string) string { return "/iam/v1alpha1/policies/" + url.PathEscape(id) }
 
 // principals are the fields that say whom a policy is for: one is set.
 var principals = []string{"user_id", "group_id", "application_id", "no_principal"}
 
 // movePrincipal gives a policy whose rules are about to change the spec's
 // principal, if it has another. The policy has no rules on the way: the old
-// principal never gets the new ones, nor the new principal the old ones.
-func movePrincipal(ctx context.Context, api *rest.Client, id string, body map[string]any) error {
+// principal never gets the new ones, nor the new principal the old ones. It
+// reports whether it took the rules away.
+func movePrincipal(ctx context.Context, api *rest.Client, id string, now, body map[string]any) (bool, error) {
 	to := map[string]any{}
 	for _, f := range principals {
 		if v, ok := body[f]; ok {
 			to[f] = v
 		}
 	}
-	path := "/iam/v1alpha1/policies/" + url.PathEscape(id)
-	resp, err := api.Do(ctx, http.MethodGet, path, nil)
-	if err != nil {
-		return err
-	}
-	if now, _ := resp.(map[string]any); reconciler.Drift(to, now, nil) == "" {
-		return nil
+	if reconciler.Drift(to, now, nil) == "" {
+		return false, nil
 	}
 	if err := writeRules(ctx, api, id, []any{}); err != nil {
-		return err
+		return false, err
 	}
-	_, err = api.Do(ctx, http.MethodPatch, path, to)
-	return err
+	_, err := api.Do(ctx, http.MethodPatch, policyPath(id), to)
+	return true, err
 }
 
 // writeRules replaces every rule of a policy.
