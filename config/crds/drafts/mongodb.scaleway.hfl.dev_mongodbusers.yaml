@@ -77,6 +77,8 @@ spec:
                       type: string
                   required:
                   - role
+              organization_id:
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -119,6 +121,7 @@ spec:
             required:
             - instanceId
             - name
+            - organization_id
             - user_id
           status:
             type: object

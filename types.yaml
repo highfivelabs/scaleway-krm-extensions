@@ -42,6 +42,9 @@ kinds:
     error_message: example-error-message
     srn: example-srn
     status: unknown_status
+  secretOutputs:
+  - configuration.github_configuration.token
+  - configuration.gitlab_configuration.token
   readiness: fake
 - kind: AppleSiliconServer
   group: apple.scaleway.hfl.dev
@@ -99,6 +102,7 @@ kinds:
     vnc_url: example-vnc-url
     vpc_status: vpc_unknown_status
   secretOutputs:
+  - runner_configuration.token
   - sudo_password
   readiness: fake
 - kind: BaremetalServer
@@ -149,6 +153,8 @@ kinds:
     srn: example-srn
     status: unknown
     updated_at: '2022-03-22T12:34:56.123456Z'
+  secretOutputs:
+  - rescue_server.password
   readiness: fake
 - kind: BlockSnapshot
   group: block.scaleway.hfl.dev
@@ -218,6 +224,11 @@ kinds:
   - from_empty
   - from_snapshot
   - perf_iops
+  createOnly:
+  - from_empty
+  - from_snapshot
+  - kms_key_id
+  - project_id
   terraform:
   - scaleway_block_volume
   sample:
@@ -427,6 +438,10 @@ kinds:
   id:
     param: trigger_id
     from: id
+  createOnly:
+  - container_id
+  - scw_nats_config
+  - scw_sqs_config
   terraform:
   - scaleway_container_trigger
   sample:
@@ -731,6 +746,10 @@ kinds:
   id:
     param: trigger_id
     from: id
+  createOnly:
+  - function_id
+  - scw_nats_config
+  - scw_sqs_config
   terraform:
   - scaleway_function_trigger
   sample:
@@ -763,6 +782,9 @@ kinds:
   id:
     param: access_key
     from: access_key
+  createOnly:
+  - application_id
+  - user_id
   terraform:
   - scaleway_iam_api_key
   sample:
@@ -778,6 +800,7 @@ kinds:
     updated_at: '2022-03-22T12:34:56.123456Z'
   secretOutputs:
   - access_key
+  - secret_key
   readiness: fake
 - kind: IamApplication
   group: iam.scaleway.hfl.dev
@@ -871,6 +894,9 @@ kinds:
     from: id
   writeOnly:
   - rules
+  createOnly:
+  - organization_id
+  - rules
   terraform:
   - scaleway_iam_policy
   sample:
@@ -942,6 +968,9 @@ kinds:
     from: id
   writeOnly:
   - member
+  createOnly:
+  - member
+  - organization_id
   terraform:
   - scaleway_iam_user
   sample:
@@ -1085,6 +1114,46 @@ kinds:
     from_server: example-from-server
     modification_date: '2022-03-22T12:34:56.123456Z'
     state: available
+  readiness: fake
+- kind: InstanceIp
+  group: instance.scaleway.hfl.dev
+  version: v1alpha1
+  plural: instanceips
+  shape: crud
+  create:
+    method: POST
+    path: /instance/v1/zones/{zone}/ips
+  read:
+    method: GET
+    path: /instance/v1/zones/{zone}/ips/{ip}
+  update:
+    method: PATCH
+    path: /instance/v1/zones/{zone}/ips/{ip}
+  delete:
+    method: DELETE
+    path: /instance/v1/zones/{zone}/ips/{ip}
+  params:
+  - name: zone
+    field: zone
+  id:
+    param: ip
+    from: id
+  createOnly:
+  - organization
+  - project
+  compare:
+    server: slugObject
+  envelope: ip
+  terraform:
+  - scaleway_instance_ip
+  sample:
+    zone: example-zone
+  serverFields:
+    address: 1.2.3.4
+    ipam_id: 6170692e-7363-616c-6577-61792e636f6d
+    prefix: 1.2.3.4/32
+    reverse: example-reverse
+    state: unknown_state
   readiness: fake
 - kind: InstancePlacementGroup
   group: instance.scaleway.hfl.dev
@@ -1439,6 +1508,50 @@ kinds:
     srn: example-srn
     updated_at: '2022-03-22T12:34:56.123456Z'
   readiness: fake
+- kind: IpamIp
+  group: ipam.scaleway.hfl.dev
+  version: v1alpha1
+  plural: ipamips
+  shape: crud
+  create:
+    method: POST
+    path: /ipam/v1/regions/{region}/ips
+  read:
+    method: GET
+    path: /ipam/v1/regions/{region}/ips/{ip_id}
+  update:
+    method: PATCH
+    path: /ipam/v1/regions/{region}/ips/{ip_id}
+  delete:
+    method: DELETE
+    path: /ipam/v1/regions/{region}/ips/{ip_id}
+  params:
+  - name: region
+    field: region
+  id:
+    param: ip_id
+    from: id
+  writeOnly:
+  - address
+  createOnly:
+  - address
+  - is_ipv6
+  - project_id
+  - resource
+  - source
+  terraform:
+  - scaleway_ipam_ip
+  sample:
+    region: example-region
+    project_id: 6170692e-7363-616c-6577-61792e636f6d
+    source: {}
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    reverses: []
+    srn: example-srn
+    updated_at: '2022-03-22T12:34:56.123456Z'
+    zone: example-zone
+  readiness: fake
 - kind: JobDefinition
   group: job.scaleway.hfl.dev
   version: v1alpha1
@@ -1500,6 +1613,8 @@ kinds:
   id:
     param: trigger_id
     from: id
+  createOnly:
+  - job_definition_id
   terraform:
   - scaleway_job_trigger
   sample:
@@ -1528,6 +1643,24 @@ kinds:
   delete:
     method: DELETE
     path: /k8s/v1/regions/{region}/clusters/{cluster_id}
+    query:
+      with_additional_resources: "false"
+  actions:
+  - fields:
+    - version
+    calls:
+    - method: POST
+      path: /k8s/v1/regions/{region}/clusters/{cluster_id}/upgrade
+      request:
+        version: "{version}"
+        upgrade_pools: false
+  - fields:
+    - type
+    calls:
+    - method: POST
+      path: /k8s/v1/regions/{region}/clusters/{cluster_id}/set-type
+      request:
+        type: "{type}"
   params:
   - name: region
     field: region
@@ -1536,6 +1669,15 @@ kinds:
     from: id
   writeOnly:
   - pools
+  createOnly:
+  - cni
+  - organization_id
+  - pod_cidr
+  - pools
+  - private_network_id
+  - project_id
+  - service_cidr
+  - service_dns_ip
   terraform:
   - scaleway_k8s_cluster
   sample:
@@ -1688,6 +1830,56 @@ kinds:
     created_at: '2022-03-22T12:34:56.123456Z'
     status: unknown_status
     updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
+- kind: RdbDatabaseBackup
+  group: rdb.scaleway.hfl.dev
+  version: v1alpha1
+  plural: rdbdatabasebackups
+  shape: crud
+  create:
+    method: POST
+    path: /rdb/v1/regions/{region}/backups
+  read:
+    method: GET
+    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
+  update:
+    method: PATCH
+    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
+  delete:
+    method: DELETE
+    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
+  params:
+  - name: region
+    field: region
+  id:
+    param: database_backup_id
+    from: id
+  createOnly:
+  - database_name
+  - instance_id
+  settle:
+    field: status
+    ready:
+    - ready
+    failed:
+    - error
+  terraform:
+  - scaleway_rdb_database_backup
+  sample:
+    region: example-region
+    instance_id: example-instance-id
+    database_name: example-database-name
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    download_url: example-download-url
+    download_url_expires_at: '2022-03-22T12:34:56.123456Z'
+    instance_name: example-instance-name
+    same_region: true
+    size: 1
+    status: unknown
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  secretOutputs:
+  - download_url
   readiness: fake
 - kind: RdbInstance
   group: rdb.scaleway.hfl.dev
@@ -1963,6 +2155,42 @@ kinds:
     status: unknown_status
     updated_at: '2022-03-22T12:34:56.123456Z'
   readiness: fake
+- kind: TemWebhook
+  group: tem.scaleway.hfl.dev
+  version: v1alpha1
+  plural: temwebhooks
+  shape: crud
+  create:
+    method: POST
+    path: /transactional-email/v1alpha1/regions/{region}/webhooks
+  read:
+    method: GET
+    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
+  update:
+    method: PATCH
+    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
+  delete:
+    method: DELETE
+    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
+  params:
+  - name: region
+    field: region
+  id:
+    param: webhook_id
+    from: id
+  createOnly:
+  - domain_id
+  - project_id
+  terraform:
+  - scaleway_tem_webhook
+  sample:
+    region: example-region
+    name: example-name
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    organization_id: example-organization-id
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
 - kind: Vpc
   group: vpc.scaleway.hfl.dev
   version: v1alpha1
@@ -2184,6 +2412,141 @@ kinds:
     srn: example-srn
     updated_at: '2022-03-22T12:34:56.123456Z'
   readiness: fake
+- kind: VpcPublicGateway
+  group: vpc.scaleway.hfl.dev
+  version: v1alpha1
+  plural: vpcpublicgateways
+  shape: crud
+  create:
+    method: POST
+    path: /vpc-gw/v2/zones/{zone}/gateways
+  read:
+    method: GET
+    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
+  update:
+    method: PATCH
+    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
+  delete:
+    method: DELETE
+    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
+    query:
+      delete_ip: "false"
+  params:
+  - name: zone
+    field: zone
+  id:
+    param: gateway_id
+    from: id
+  writeOnly:
+  - enable_bastion
+  - enable_smtp
+  - ip_id
+  createOnly:
+  - ip_id
+  - project_id
+  - routing_type
+  - type
+  settle:
+    field: status
+    ready:
+    - running
+    failed:
+    - failed
+    - locked
+  terraform:
+  - scaleway_vpc_public_gateway
+  sample:
+    zone: example-zone
+    name: example-name
+  serverFields:
+    bandwidth: 1
+    bastion_allowed_ips: []
+    bastion_enabled: true
+    can_upgrade_to: example-can-upgrade-to
+    created_at: '2022-03-22T12:34:56.123456Z'
+    gateway_networks: []
+    ipv4: {}
+    is_legacy: true
+    organization_id: 6170692e-7363-616c-6577-61792e636f6d
+    smtp_enabled: true
+    srn: example-srn
+    status: unknown_status
+    updated_at: '2022-03-22T12:34:56.123456Z'
+    version: example-version
+  readiness: fake
+- kind: VpcPublicGatewayIp
+  group: vpc.scaleway.hfl.dev
+  version: v1alpha1
+  plural: vpcpublicgatewayips
+  shape: crud
+  create:
+    method: POST
+    path: /vpc-gw/v2/zones/{zone}/ips
+  read:
+    method: GET
+    path: /vpc-gw/v2/zones/{zone}/ips/{ip_id}
+  update:
+    method: PATCH
+    path: /vpc-gw/v2/zones/{zone}/ips/{ip_id}
+  delete:
+    method: DELETE
+    path: /vpc-gw/v2/zones/{zone}/ips/{ip_id}
+  params:
+  - name: zone
+    field: zone
+  id:
+    param: ip_id
+    from: id
+  createOnly:
+  - project_id
+  terraform:
+  - scaleway_vpc_public_gateway_ip
+  sample:
+    zone: example-zone
+  serverFields:
+    address: 1.2.3.4
+    created_at: '2022-03-22T12:34:56.123456Z'
+    gateway_id: 6170692e-7363-616c-6577-61792e636f6d
+    organization_id: 6170692e-7363-616c-6577-61792e636f6d
+    reverse: example-reverse
+    srn: example-srn
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
+- kind: VpcPublicGatewayPatRule
+  group: vpc.scaleway.hfl.dev
+  version: v1alpha1
+  plural: vpcpublicgatewaypatrules
+  shape: crud
+  create:
+    method: POST
+    path: /vpc-gw/v2/zones/{zone}/pat-rules
+  read:
+    method: GET
+    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
+  update:
+    method: PATCH
+    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
+  delete:
+    method: DELETE
+    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
+  params:
+  - name: zone
+    field: zone
+  id:
+    param: pat_rule_id
+    from: id
+  createOnly:
+  - gateway_id
+  terraform:
+  - scaleway_vpc_public_gateway_pat_rule
+  sample:
+    zone: example-zone
+    private_ip: example-private-ip
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    srn: example-srn
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
 - kind: VpcRoute
   group: vpc.scaleway.hfl.dev
   version: v1alpha1
@@ -2219,6 +2582,251 @@ kinds:
     type: unknown_route_type
     updated_at: '2022-03-22T12:34:56.123456Z'
   readiness: fake
+- kind: DomainSslCertificate
+  group: domain.scaleway.hfl.dev
+  version: v1alpha1
+  plural: domainsslcertificates
+  shape: crud
+  create:
+    method: POST
+    path: /domain/v2beta1/ssl-certificates
+  read:
+    method: GET
+    path: /domain/v2beta1/ssl-certificates/{dns_zone}
+  delete:
+    method: DELETE
+    path: /domain/v2beta1/ssl-certificates/{dns_zone}
+  id:
+    param: dns_zone
+    from: dns_zone
+  settle:
+    field: status
+    ready:
+    - success
+    failed:
+    - error
+  terraform: []
+  sample:
+    dns_zone: www.example.com
+    alternative_dns_zones:
+    - example.com
+  serverFields:
+    certificate_chain: example-certificate-chain
+    created_at: '2022-03-22T12:34:56.123456Z'
+    expired_at: '2022-03-22T12:34:56.123456Z'
+    private_key: example-private-key
+    srn: example-srn
+    status: unknown
+  secretOutputs:
+  - certificate_chain
+  - private_key
+  readiness: fake
+- kind: FileSnapshot
+  group: file.scaleway.hfl.dev
+  version: v1alpha1
+  plural: filesnapshots
+  shape: crud
+  create:
+    method: POST
+    path: /file/v1alpha1/regions/{region}/snapshots
+  read:
+    method: GET
+    path: /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}
+  update:
+    method: PATCH
+    path: /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}
+  delete:
+    method: DELETE
+    path: /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}
+  params:
+  - name: region
+    field: region
+  id:
+    param: snapshot_id
+    from: id
+  writeOnly:
+  - filesystem_id
+  createOnly:
+  - filesystem_id
+  - project_id
+  settle:
+    field: status
+    ready:
+    - available
+    failed:
+    - error
+    - locked
+  terraform: []
+  sample:
+    region: example-region
+    filesystem_id: 550e8400-e29b-41d4-a716-446655440000
+    name: before-upgrade
+    project_id: 550e8400-e29b-41d4-a716-446655440001
+    tags:
+    - daily
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    organization_id: 6170692e-7363-616c-6577-61792e636f6d
+    parent_filesystem: {}
+    size: 1
+    srn: example-srn
+    status: unknown_status
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
+- kind: IamSecuritySettings
+  group: iam.scaleway.hfl.dev
+  version: v1alpha1
+  plural: iamsecuritysettingses
+  shape: settings
+  read:
+    method: GET
+    path: /iam/v1alpha1/organizations/{organization_id}/security-settings
+  update:
+    method: PATCH
+    path: /iam/v1alpha1/organizations/{organization_id}/security-settings
+  params:
+  - name: organization_id
+    field: organization_id
+  terraform: []
+  sample:
+    organization_id: example-organization-id
+    login_attempts_before_locked: 5
+    max_login_session_duration: 43200s
+  readiness: fake
+- kind: MailboxForwardingSettings
+  group: mailbox.scaleway.hfl.dev
+  version: v1alpha1
+  plural: mailboxforwardingsettingses
+  shape: settings
+  read:
+    method: GET
+    path: /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding
+  update:
+    method: PATCH
+    path: /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding
+  params:
+  - name: mailbox_id
+    field: mailbox_id
+  terraform: []
+  sample:
+    mailbox_id: example-mailbox-id
+    enabled: true
+    keep_copy: true
+  serverFields:
+    created_at: '2022-03-22T12:34:56.123456Z'
+    updated_at: '2022-03-22T12:34:56.123456Z'
+  readiness: fake
+- kind: TemProjectSettings
+  group: tem.scaleway.hfl.dev
+  version: v1alpha1
+  plural: temprojectsettingses
+  shape: settings
+  read:
+    method: GET
+    path: /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings
+  update:
+    method: PATCH
+    path: /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings
+  params:
+  - name: region
+    field: region
+  - name: project_id
+    field: project_id
+  envelope: periodic_report
+  bodyEnvelope: periodic_report
+  terraform: []
+  sample:
+    region: example-region
+    project_id: example-project-id
+    enabled: true
+    frequency: weekly
+    sending_hour: 8
+    sending_day: 1
+  readiness: fake
+- kind: JobSecret
+  group: job.scaleway.hfl.dev
+  version: v1alpha1
+  plural: jobsecrets
+  shape: crud
+  create:
+    method: POST
+    path: /serverless-jobs/v1alpha2/regions/{region}/secrets
+    envelope: secrets/0
+    request:
+      job_definition_id: "{job_definition_id}"
+      secrets:
+      - secret_manager_id: "{secret_manager_id}"
+        secret_manager_version: "{secret_manager_version}"
+        path: "{file.path}"
+        env_var_name: "{env_var.name}"
+  read:
+    method: GET
+    path: /serverless-jobs/v1alpha2/regions/{region}/secrets/{id}
+  update:
+    method: PATCH
+    path: /serverless-jobs/v1alpha2/regions/{region}/secrets/{id}
+    request:
+      secret_manager_version: "{secret_manager_version}"
+      path: "{file.path}"
+      env_var_name: "{env_var.name}"
+  delete:
+    method: DELETE
+    path: /serverless-jobs/v1alpha2/regions/{region}/secrets/{id}
+  params:
+  - name: region
+    field: region
+  id:
+    param: id
+    from: secret_id
+  createOnly:
+  - job_definition_id
+  - secret_manager_id
+  terraform: []
+  sample:
+    region: fr-par
+    job_definition_id: 550e8400-e29b-41d4-a716-446655440000
+    secret_manager_id: 550e8400-e29b-41d4-a716-446655440001
+    secret_manager_version: latest
+    env_var:
+      name: DATABASE_PASSWORD
+  serverFields:
+    srn: example-srn
+  readiness: fake
+- kind: TemOfferSubscription
+  group: tem.scaleway.hfl.dev
+  version: v1alpha1
+  plural: temoffersubscriptions
+  shape: settings
+  read:
+    method: GET
+    path: /transactional-email/v1alpha1/regions/{region}/offer-subscriptions
+    query:
+      project_id: "{project_id}"
+    find:
+      list: offer_subscriptions
+      field: project_id
+      param: project_id
+  update:
+    method: PATCH
+    path: /transactional-email/v1alpha1/regions/{region}/offer-subscriptions
+    request:
+      project_id: "{project_id}"
+      name: "{offer_name}"
+  params:
+  - name: region
+    field: region
+  - name: project_id
+    field: project_id
+    inBody: true
+  terraform: []
+  sample:
+    region: fr-par
+    project_id: 550e8400-e29b-41d4-a716-446655440000
+    offer_name: scale
+  serverFields:
+    subscribed_at: '2022-03-22T12:34:56.123456Z'
+    max_domains: 1
+  readiness: fake
 - kind: AccountProject
   group: account.scaleway.hfl.dev
   version: v1alpha1
@@ -2246,6 +2854,7 @@ kinds:
   draft:
     open:
     - "path: the best match /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings lacks the words account; confirm it is this resource"
+    - "path: /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings is TemProjectSettings's already; a second kind there needs overrides.map or creates"
     - "envelope: the request body is wrapped in periodic_report; confirm the read answers the same"
     - "fields from Terraform schema; confirm against API: deleteWithResources, name, organizationId"
     candidates:
@@ -2838,6 +3447,7 @@ kinds:
   sample:
     deploymentId: example-deploymentId
     name: example-name
+    organization_id: example-organization-id
     password: example-password
     user_id: example-user-id
   readiness: draft
@@ -3376,44 +3986,6 @@ kinds:
     - DELETE /iam/v1alpha1/scim/{scim_id}
     - GET POST /iam/v1alpha1/organizations/{organization_id}/scim
     - GET POST /iam/v1alpha1/users
-- kind: InstanceIp
-  group: instance.scaleway.hfl.dev
-  version: v1alpha1
-  plural: instanceips
-  shape: crud
-  create:
-    method: POST
-    path: /instance/v1/zones/{zone}/snapshots
-  read:
-    method: GET
-    path: /instance/v1/zones/{zone}/snapshots/{snapshot_id}
-  update:
-    method: PATCH
-    path: /instance/v1/zones/{zone}/snapshots/{snapshot_id}
-  delete:
-    method: DELETE
-    path: /instance/v1/zones/{zone}/snapshots/{snapshot_id}
-  params:
-  - name: zone
-    field: zone
-  - name: snapshot_id
-    field: snapshot_id
-  terraform:
-  - scaleway_instance_ip
-  sample:
-    snapshot_id: example-snapshot-id
-    zone: example-zone
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /instance/v1/zones/{zone}/snapshots lacks the words ip; confirm it is this resource"
-    - "path: /instance/v1/zones/{zone}/snapshots/{snapshot_id} is InstanceSnapshot's already; a second kind there needs overrides.map or creates"
-    - "fields from Terraform schema; confirm against API: type"
-    candidates:
-    - GET POST /instance/v1/zones/{zone}/ips
-    - GET POST /instance/v1/zones/{zone}/servers
-    - GET PATCH DELETE /instance/v1/zones/{zone}/ips/{ip}
-    - GET POST /rdb/v1/regions/{region}/instances
 - kind: InstanceIpReverseDns
   group: instance.scaleway.hfl.dev
   version: v1alpha1
@@ -3645,37 +4217,6 @@ kinds:
     - GET POST PUT /edge-services/v1beta1/route-stages/{route_stage_id}/route-rules
     - GET POST /edge-services/v1beta1/pipelines/{pipeline_id}/route-stages
     - POST /interlink/v1beta1/regions/{region}/links/{link_id}/enable-route-propagation
-- kind: IpamIp
-  group: ipam.scaleway.hfl.dev
-  version: v1alpha1
-  plural: ipamips
-  shape: crud
-  create:
-    method: POST
-    path: /ipam/v1/regions/{region}/ip-sets/release
-  read: {}
-  params:
-  - name: region
-    field: region
-  terraform:
-  - scaleway_ipam_ip
-  sample:
-    region: example-region
-    source: []
-  readiness: draft
-  draft:
-    open:
-    - "create: no POST on a collection; POST /ipam/v1/regions/{region}/ip-sets/release is the item path's own (an action?)"
-    - "read: no GET on /ipam/v1/regions/{region}/ip-sets/release"
-    - "update: no PUT or PATCH on /ipam/v1/regions/{region}/ip-sets/release: every field would be create-only (confirm, or overrides.updates)"
-    - "delete: no DELETE on the item path /ipam/v1/regions/{region}/ip-sets/release (overrides.forget if the API cannot delete it, deleteBody or deletes if another call does)"
-    - "fields from Terraform schema; confirm against API: address, customResource, isIpv6, projectId, source, tags"
-    candidates:
-    - GET POST /ipam/v1/regions/{region}/ips
-    - GET PATCH DELETE /ipam/v1/regions/{region}/ips/{ip_id}
-    - POST /ipam/v1/regions/{region}/ips/{ip_id}/move
-    - POST /ipam/v1/regions/{region}/ips/{ip_id}/attach
-    - POST /ipam/v1/regions/{region}/ips/{ip_id}/detach
 - kind: IpamIpReverseDns
   group: ipam.scaleway.hfl.dev
   version: v1alpha1
@@ -3972,6 +4513,7 @@ kinds:
     open:
     - "path: the best match /domain/v2beta1/ssl-certificates lacks the words lb; confirm it is this resource"
     - "update: no PUT or PATCH on /domain/v2beta1/ssl-certificates/{dns_zone}: every field would be create-only (confirm, or overrides.updates)"
+    - "path: /domain/v2beta1/ssl-certificates/{dns_zone} is DomainSslCertificate's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: customCertificate, lbId, letsencrypt, name"
     candidates:
     - GET POST /iam/v1alpha1/saml/{saml_id}/certificates
@@ -4201,6 +4743,7 @@ kinds:
   sample:
     deploymentId: example-deploymentId
     name: example-name
+    organization_id: example-organization-id
     user_id: example-user-id
   readiness: draft
   draft:
@@ -4308,6 +4851,7 @@ kinds:
   draft:
     open:
     - "path: the best match /transactional-email/v1alpha1/regions/{region}/offer-subscriptions lacks the words mnq, sns, topic; confirm it is this resource"
+    - "path: /transactional-email/v1alpha1/regions/{region}/offer-subscriptions is TemOfferSubscription's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: accessKey, endpoint, protocol, redrivePolicy, secretKey, snsEndpoint, topicArn, topicId"
 - kind: MnqSqs
   group: mnq.scaleway.hfl.dev
@@ -4456,6 +5000,7 @@ kinds:
   sample:
     instanceId: example-instanceId
     name: example-name
+    organization_id: example-organization-id
     user_id: example-user-id
   readiness: draft
   draft:
@@ -4637,6 +5182,7 @@ kinds:
   - scaleway_object_bucket_policy
   sample:
     bucket: example-bucket
+    name: example-name
     policy_id: example-policy-id
   readiness: draft
   draft:
@@ -4797,6 +5343,7 @@ kinds:
   sample:
     deploymentId: example-deploymentId
     name: example-name
+    organization_id: example-organization-id
     user_id: example-user-id
   readiness: draft
   draft:
@@ -4917,44 +5464,6 @@ kinds:
     - GET POST /rdb/v1/regions/{region}/backups
     - GET POST /rdb/v1/regions/{region}/instances
     - GET PATCH DELETE /rdb/v1/regions/{region}/instances/{instance_id}
-- kind: RdbDatabaseBackup
-  group: rdb.scaleway.hfl.dev
-  version: v1alpha1
-  plural: rdbdatabasebackups
-  shape: crud
-  create:
-    method: POST
-    path: /rdb/v1/regions/{region}/backups
-  read:
-    method: GET
-    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
-  update:
-    method: PATCH
-    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
-  delete:
-    method: DELETE
-    path: /rdb/v1/regions/{region}/backups/{database_backup_id}
-  params:
-  - name: region
-    field: region
-  - name: database_backup_id
-    field: database_backup_id
-  terraform:
-  - scaleway_rdb_database_backup
-  sample:
-    database_backup_id: example-database-backup-id
-    database_name: example-database-name
-    instance_id: example-instance-id
-    region: example-region
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /rdb/v1/regions/{region}/backups lacks the words database; confirm it is this resource"
-    candidates:
-    - GET POST /rdb/v1/regions/{region}/instances/{instance_id}/databases
-    - DELETE /rdb/v1/regions/{region}/instances/{instance_id}/databases/{name}
-    - GET /rdb/v1/regions/{region}/database-engines
-    - POST /rdb/v1/regions/{region}/backups/{database_backup_id}/export
 - kind: RdbSnapshot
   group: rdb.scaleway.hfl.dev
   version: v1alpha1
@@ -5092,6 +5601,7 @@ kinds:
   draft:
     open:
     - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words customer, s2s, vpn; confirm it is this resource"
+    - "path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: asn, ipv4Public, ipv6Public, region"
     candidates:
     - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
@@ -5131,6 +5641,7 @@ kinds:
   draft:
     open:
     - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words s2s, vpn; confirm it is this resource"
+    - "path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: gatewayType, ipamPrivateIpv4Id, ipamPrivateIpv6Id, privateNetworkId, publicConfig, region"
     candidates:
     - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
@@ -5297,80 +5808,6 @@ kinds:
     - GET POST /domain/v2beta1/ssl-certificates
     - PATCH DELETE /domain/v2beta1/dns-zones/{dns_zone}
     - GET DELETE /domain/v2beta1/ssl-certificates/{dns_zone}
-- kind: TemWebhook
-  group: tem.scaleway.hfl.dev
-  version: v1alpha1
-  plural: temwebhooks
-  shape: crud
-  create:
-    method: POST
-    path: /transactional-email/v1alpha1/regions/{region}/webhooks
-  read:
-    method: GET
-    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
-  update:
-    method: PATCH
-    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
-  delete:
-    method: DELETE
-    path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
-  params:
-  - name: region
-    field: region
-  - name: webhook_id
-    field: webhook_id
-  terraform:
-  - scaleway_tem_webhook
-  sample:
-    domain_id: example-domain-id
-    event_types: []
-    region: example-region
-    sns_arn: example-sns-arn
-    webhook_id: example-webhook-id
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /transactional-email/v1alpha1/regions/{region}/webhooks lacks the words tem; confirm it is this resource"
-    candidates:
-    - GET /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}/events
-- kind: VpcPublicGateway
-  group: vpc.scaleway.hfl.dev
-  version: v1alpha1
-  plural: vpcpublicgateways
-  shape: crud
-  create:
-    method: POST
-    path: /vpc-gw/v2/zones/{zone}/gateways
-  read:
-    method: GET
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  update:
-    method: PATCH
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  delete:
-    method: DELETE
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  params:
-  - name: zone
-    field: zone
-  - name: gateway_id
-    field: gateway_id
-  terraform:
-  - scaleway_vpc_public_gateway
-  sample:
-    gateway_id: example-gateway-id
-    type: example-type
-    zone: example-zone
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words public; confirm it is this resource"
-    - "fields from Terraform schema; confirm against API: allowedIpRanges, bastionEnabled, refreshSshKeys"
-    candidates:
-    - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
-    - GET PATCH DELETE /vpc-gw/v2/zones/{zone}/gateway-networks/{gateway_network_id}
-    - GET /vpc-gw/v2/zones/{zone}/gateway-types
-    - POST /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}/upgrade
 - kind: VpcPublicGatewayDhcp
   group: vpc.scaleway.hfl.dev
   version: v1alpha1
@@ -5402,6 +5839,7 @@ kinds:
   draft:
     open:
     - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words dhcp, public; confirm it is this resource"
+    - "path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: address, dnsLocalName, dnsSearch, dnsServersOverride, enableDynamic, poolHigh, poolLow, pushDefaultRoute, pushDnsServer, rebindTimer, renewTimer, validLifetime"
     candidates:
     - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
@@ -5442,44 +5880,8 @@ kinds:
   draft:
     open:
     - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words dhcp, public, reservation; confirm it is this resource"
+    - "path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: gatewayNetworkId, ipAddress, macAddress"
-    candidates:
-    - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
-    - GET PATCH DELETE /vpc-gw/v2/zones/{zone}/gateway-networks/{gateway_network_id}
-    - GET /vpc-gw/v2/zones/{zone}/gateway-types
-    - POST /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}/upgrade
-- kind: VpcPublicGatewayIp
-  group: vpc.scaleway.hfl.dev
-  version: v1alpha1
-  plural: vpcpublicgatewayips
-  shape: crud
-  create:
-    method: POST
-    path: /vpc-gw/v2/zones/{zone}/gateways
-  read:
-    method: GET
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  update:
-    method: PATCH
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  delete:
-    method: DELETE
-    path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-  params:
-  - name: zone
-    field: zone
-  - name: gateway_id
-    field: gateway_id
-  terraform:
-  - scaleway_vpc_public_gateway_ip
-  sample:
-    gateway_id: example-gateway-id
-    zone: example-zone
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words ip, public; confirm it is this resource"
-    - "fields from Terraform schema; confirm against API: reverse"
     candidates:
     - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
     - GET PATCH DELETE /vpc-gw/v2/zones/{zone}/gateway-networks/{gateway_network_id}
@@ -5518,52 +5920,13 @@ kinds:
   draft:
     open:
     - "path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words dns, ip, public, reverse; confirm it is this resource"
+    - "path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates"
     - "fields from Terraform schema; confirm against API: gatewayIpId, reverse"
     candidates:
     - GET POST /vpc-gw/v2/zones/{zone}/gateway-networks
     - GET PATCH DELETE /vpc-gw/v2/zones/{zone}/gateway-networks/{gateway_network_id}
     - GET /vpc-gw/v2/zones/{zone}/gateway-types
     - POST /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}/upgrade
-- kind: VpcPublicGatewayPatRule
-  group: vpc.scaleway.hfl.dev
-  version: v1alpha1
-  plural: vpcpublicgatewaypatrules
-  shape: crud
-  create:
-    method: POST
-    path: /vpc-gw/v2/zones/{zone}/pat-rules
-  read:
-    method: GET
-    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
-  update:
-    method: PATCH
-    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
-  delete:
-    method: DELETE
-    path: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
-  params:
-  - name: zone
-    field: zone
-  - name: pat_rule_id
-    field: pat_rule_id
-  terraform:
-  - scaleway_vpc_public_gateway_pat_rule
-  sample:
-    gateway_id: example-gateway-id
-    pat_rule_id: example-pat-rule-id
-    private_ip: example-private-ip
-    private_port: 1
-    public_port: 1
-    zone: example-zone
-  readiness: draft
-  draft:
-    open:
-    - "path: the best match /vpc-gw/v2/zones/{zone}/pat-rules lacks the words gateway, public; confirm it is this resource"
-    candidates:
-    - GET POST /vpc-gw/v2/zones/{zone}/gateways
-    - GET POST /vpc/v2/regions/{region}/ingress-rules
-    - GET PATCH DELETE /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
-    - GET PATCH DELETE /vpc/v2/regions/{region}/ingress-rules/{rule_id}
 - kind: Webhosting
   group: webhosting.scaleway.hfl.dev
   version: v1alpha1

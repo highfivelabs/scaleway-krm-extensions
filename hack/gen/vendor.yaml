@@ -31,7 +31,7 @@ specs:
   sha256: 7ea29fabdf7456b053f649bf583fedd637fb2e8040c5b7015421ddb846182533
 - file: specs/iam-v1alpha1.yml
   url: https://www.scaleway.com/en/developers/api/iam/v1alpha1/schema.yml
-  sha256: 4b1003556cfd1c333436e18911882d00644dbf6e44645cc315e5de82e52d95fd
+  sha256: 6d680cf8cccad34dd869519db0855ce4c8ac5e993771b1132285522fb75f28d6
 - file: specs/inference-v1.yml
   url: https://www.scaleway.com/en/developers/api/inference/v1/schema.yml
   sha256: 1f955ca3a2f2d8ac1ea6402e139b798b21be2ed5fcf10c63949b3b19139fe6a2
@@ -85,3 +85,145 @@ specs:
   sha256: 9423155bd0ae29214d28478c4f558e556b0a946233f316ac0e9d2536a5d162d2
 envelope:
   auto: true
+handwritten: {dir: kinds}
+overrides:
+  map:
+    scaleway_instance_ip: /instance/v1/zones/{zone}/ips/{ip}
+    scaleway_ipam_ip: /ipam/v1/regions/{region}/ips/{ip_id}
+    scaleway_rdb_database_backup: /rdb/v1/regions/{region}/backups/{database_backup_id}
+    scaleway_tem_webhook: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
+    scaleway_vpc_public_gateway: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}
+    scaleway_vpc_public_gateway_ip: /vpc-gw/v2/zones/{zone}/ips/{ip_id}
+    scaleway_vpc_public_gateway_pat_rule: /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}
+  # API resources Terraform has no type for. JobSecret and
+  # TemOfferSubscription are written by hand (kinds/).
+  apiKinds:
+    /domain/v2beta1/ssl-certificates/{dns_zone}: DomainSslCertificate
+    /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}: FileSnapshot
+    /iam/v1alpha1/organizations/{organization_id}/security-settings: IamSecuritySettings
+    /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding: MailboxForwardingSettings
+    /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings: TemProjectSettings
+  apiSamples:
+    /domain/v2beta1/ssl-certificates/{dns_zone}: {dns_zone: www.example.com, alternative_dns_zones: [example.com]}
+    /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}: {filesystem_id: 550e8400-e29b-41d4-a716-446655440000, name: before-upgrade, project_id: 550e8400-e29b-41d4-a716-446655440001, tags: [daily]}
+    /iam/v1alpha1/organizations/{organization_id}/security-settings: {login_attempts_before_locked: 5, max_login_session_duration: 43200s}
+    /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding: {enabled: true, keep_copy: true}
+    /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings: {enabled: true, frequency: weekly, sending_hour: 8, sending_day: 1}
+  # Never in status.atProvider; written to the Secret spec.writeSecretRef names.
+  secretOutputs:
+    # The API shows secret_key once, in the answer to the create.
+    /iam/v1alpha1/api-keys/{access_key}: [access_key, secret_key]
+    /domain/v2beta1/ssl-certificates/{dns_zone}: [private_key, certificate_chain]
+    # A link that anyone who holds it can download the backup from.
+    /rdb/v1/regions/{region}/backups/{database_backup_id}: [download_url]
+    # Tokens and passwords that reads answer.
+    /apple-silicon/v1alpha1/zones/{zone}/servers/{server_id}: [sudo_password, runner_configuration.token]
+    /apple-silicon/v1alpha1/zones/{zone}/runners/{runner_id}: [configuration.github_configuration.token, configuration.gitlab_configuration.token]
+    /baremetal/v1/zones/{zone}/servers/{server_id}: [rescue_server.password]
+  settle:
+    /domain/v2beta1/ssl-certificates/{dns_zone}: {field: status, ready: [success], failed: [error]}
+    /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}: {field: status, ready: [available], failed: [error, locked]}
+    /rdb/v1/regions/{region}/backups/{database_backup_id}: {field: status, ready: [ready], failed: [error]}
+    /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}: {field: status, ready: [running], failed: [failed, locked]}
+  # Changed by calls of their own: the update ignores them.
+  actions:
+    /k8s/v1/regions/{region}/clusters/{cluster_id}:
+    - fields: [version]
+      calls:
+      # The control plane alone: a pool's own version is the pool's.
+      - method: POST
+        path: /k8s/v1/regions/{region}/clusters/{cluster_id}/upgrade
+        request: {version: '{version}', upgrade_pools: false}
+    - fields: [type]
+      calls:
+      - method: POST
+        path: /k8s/v1/regions/{region}/clusters/{cluster_id}/set-type
+        request: {type: '{type}'}
+  # Fields only a create takes. A change to one is reported, not sent.
+  createOnly:
+    /block/v1/zones/{zone}/volumes/{volume_id}: [from_empty, from_snapshot, kms_key_id, project_id]
+    /containers/v1beta1/regions/{region}/triggers/{trigger_id}: [container_id, scw_nats_config, scw_sqs_config]
+    /functions/v1beta1/regions/{region}/triggers/{trigger_id}: [function_id, scw_nats_config, scw_sqs_config]
+    /iam/v1alpha1/api-keys/{access_key}: [application_id, user_id]
+    /iam/v1alpha1/policies/{policy_id}: [organization_id, rules]
+    /iam/v1alpha1/users/{user_id}: [member, organization_id]
+    /serverless-jobs/v1alpha2/regions/{region}/triggers/{trigger_id}: [job_definition_id]
+    /k8s/v1/regions/{region}/clusters/{cluster_id}: [cni, organization_id, pod_cidr, pools, private_network_id, project_id, service_cidr, service_dns_ip]
+    /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}: [filesystem_id, project_id]
+    /instance/v1/zones/{zone}/ips/{ip}: [organization, project]
+    /ipam/v1/regions/{region}/ips/{ip_id}: [address, is_ipv6, project_id, resource, source]
+    /rdb/v1/regions/{region}/backups/{database_backup_id}: [database_name, instance_id]
+    /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}: [domain_id, project_id]
+    /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}: [ip_id, project_id, routing_type, type]
+    /vpc-gw/v2/zones/{zone}/ips/{ip_id}: [project_id]
+    /vpc-gw/v2/zones/{zone}/pat-rules/{pat_rule_id}: [gateway_id]
+  # Fields a create alone takes and no read answers as sent, so a change to
+  # them would not be seen.
+  validations:
+    /ipam/v1/regions/{region}/ips/{ip_id}:
+    - rule: "has(self.address) == has(oldSelf.address) && (!has(self.address) || self.address == oldSelf.address)"
+      message: spec.address is fixed; delete the object and make another
+    /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}:
+    - rule: "!has(oldSelf.filesystem_id) || (has(self.filesystem_id) && self.filesystem_id == oldSelf.filesystem_id)"
+      message: spec.filesystem_id is fixed; delete the object and make another
+    /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}:
+    - rule: "!has(oldSelf.ip_id) || (has(self.ip_id) && self.ip_id == oldSelf.ip_id)"
+      message: spec.ip_id is fixed; delete the object and make another
+  # Taken as an address, answered as a network (10.0.0.4/24).
+  writeOnly:
+    /ipam/v1/regions/{region}/ips/{ip_id}: [address]
+  compare:
+    # Taken as an ID, answered as {id, name}.
+    /instance/v1/zones/{zone}/ips/{ip}: {server: slugObject}
+  paramFields:
+    /iam/v1alpha1/organizations/{organization_id}/security-settings: {organization_id: organization_id}
+    /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding: {mailbox_id: mailbox_id}
+    /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings: {project_id: project_id}
+  # Required by the API. What else a delete could take with it is kept.
+  deleteQuery:
+    /k8s/v1/regions/{region}/clusters/{cluster_id}: {with_additional_resources: 'false'}
+    /vpc-gw/v2/zones/{zone}/gateways/{gateway_id}: {delete_ip: 'false'}
+
+# CRD descriptions in our own words, for behaviour a schema can't say.
+describe:
+  BlockVolume:
+    spec.from_empty: Fixed. Give it a size. Set this or from_snapshot, not both.
+    spec.from_snapshot: Fixed. Set this or from_empty, not both.
+  ContainerTrigger:
+    spec.scw_sqs_config: Fixed. Set this or scw_nats_config, not both.
+    spec.scw_nats_config: Fixed. Set this or scw_sqs_config, not both.
+  FunctionTrigger:
+    spec.scw_sqs_config: Fixed. Set this or scw_nats_config, not both.
+    spec.scw_nats_config: Fixed. Set this or scw_sqs_config, not both.
+  DomainSslCertificate:
+    spec.dns_zone: Fixed. The API returns the certificate the zone has already, if any.
+  FileSnapshot:
+    spec.filesystem_id: Fixed. The file system must be available.
+  IamApiKey:
+    spec.application_id: Fixed. Set this or user_id, not both.
+    spec.user_id: Fixed. Set this or application_id, not both.
+  IamPolicy:
+    spec.rules: The whole list. A rule added elsewhere is removed at the next sync. Left out, the policy's rules are left as they are.
+    spec.no_principal: Set exactly one of no_principal, user_id, group_id and application_id.
+  IamUser:
+    spec.member: Used only to create the user. Set this or email, not both.
+  InstanceIp:
+    spec.server: The ID of the server it is attached to.
+  IpamIp:
+    spec.source: Fixed. Name one source.
+    spec.address: Fixed. Without the network's length. Only a private network lets you choose.
+  JobSecret:
+    spec.file: Mounts the secret as a file. Set this or env_var, not both.
+    spec.env_var: Gives the secret as an environment variable. Set this or file, not both.
+  K8sCluster:
+    spec.version: In full (1.32.3). A change upgrades the control plane, not its pools. The API takes a later patch or the next minor version, and none before.
+    spec.type: A change moves the cluster to that type, where the API allows it.
+    spec.pools: Used only to create the cluster.
+  RdbDatabaseBackup:
+    spec.expires_at: When the backup is deleted. Left out, it does not expire.
+  TemOfferSubscription:
+    spec.offer_name: The project's plan. A change changes what you pay, and a paid plan can commit you for a time.
+  VpcPublicGateway:
+    spec.ip_id: Fixed. Left out, the API makes an address, which stays (and is paid for) when the gateway is deleted.
+    spec.enable_bastion: A change made elsewhere is not seen.
+    spec.enable_smtp: A change made elsewhere is not seen.

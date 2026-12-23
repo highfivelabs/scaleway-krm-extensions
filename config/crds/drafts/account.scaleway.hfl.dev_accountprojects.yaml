@@ -37,7 +37,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "AccountProject: DRAFT for Terraform's scaleway_account_project, not reconciled (no controller runs for it). Open items: path: the best match /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings lacks the words account; confirm it is this resource; envelope: the request body is wrapped in periodic_report; confirm the read answers the same; fields from Terraform schema; confirm against API: deleteWithResources, name, organizationId"
+        description: "AccountProject: DRAFT for Terraform's scaleway_account_project, not reconciled (no controller runs for it). Open items: path: the best match /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings lacks the words account; confirm it is this resource; path: /transactional-email/v1alpha1/regions/{region}/project/{project_id}/settings is TemProjectSettings's already; a second kind there needs overrides.map or creates; envelope: the request body is wrapped in periodic_report; confirm the read answers the same; fields from Terraform schema; confirm against API: deleteWithResources, name, organizationId"
         properties:
           apiVersion:
             type: string

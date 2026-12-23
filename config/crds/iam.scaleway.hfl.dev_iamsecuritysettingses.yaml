@@ -2,19 +2,18 @@
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: temwebhooks.tem.scaleway.hfl.dev
+  name: iamsecuritysettingses.iam.scaleway.hfl.dev
   annotations:
-    hfl.dev/terraform: scaleway_tem_webhook
-    hfl.dev/api-path: /transactional-email/v1alpha1/regions/{region}/webhooks/{webhook_id}
-    hfl.dev/readiness: draft
+    hfl.dev/api-path: /iam/v1alpha1/organizations/{organization_id}/security-settings
+    hfl.dev/readiness: fake
 spec:
-  group: tem.scaleway.hfl.dev
+  group: iam.scaleway.hfl.dev
   scope: Namespaced
   names:
-    kind: TemWebhook
-    listKind: TemWebhookList
-    plural: temwebhooks
-    singular: temwebhook
+    kind: IamSecuritySettings
+    listKind: IamSecuritySettingsList
+    plural: iamsecuritysettingses
+    singular: iamsecuritysettings
     categories:
     - hfl
     - scaleway
@@ -37,7 +36,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "TemWebhook: DRAFT for Terraform's scaleway_tem_webhook, not reconciled (no controller runs for it). Open items: path: the best match /transactional-email/v1alpha1/regions/{region}/webhooks lacks the words tem; confirm it is this resource"
+        description: "IamSecuritySettings: settings resource at /iam/v1alpha1/organizations/{organization_id}/security-settings. Fields keep the API's own names."
         properties:
           apiVersion:
             type: string
@@ -48,33 +47,23 @@ spec:
           spec:
             type: object
             properties:
-              region:
+              organization_id:
                 type: string
-                description: Fills {region} in the API path; Terraform's region.
-              webhook_id:
+                description: Fills {organization_id} in /iam/v1alpha1/organizations/{organization_id}/security-settings.
+              enforce_password_renewal:
+                nullable: true
+                type: boolean
+              grace_period_duration:
+                nullable: true
                 type: string
-                description: Fills {webhook_id} in the API path.
-              domain_id:
+              login_attempts_before_locked:
+                nullable: true
+                type: integer
+              max_login_session_duration:
+                nullable: true
                 type: string
-              event_types:
-                type: array
-                items:
-                  type: string
-                  enum:
-                  - unknown_type
-                  - email_queued
-                  - email_dropped
-                  - email_deferred
-                  - email_delivered
-                  - email_spam
-                  - email_mailbox_not_found
-                  - email_blocklisted
-                  - blocklist_created
-              name:
-                type: string
-              project_id:
-                type: string
-              sns_arn:
+              max_api_key_expiration_duration:
+                nullable: true
                 type: string
               connectionRef:
                 type: object
@@ -115,12 +104,9 @@ spec:
                     fieldPath:
                       type: string
                       description: Default status.id.
-            required:
-            - domain_id
-            - event_types
-            - region
-            - sns_arn
-            - webhook_id
+            x-kubernetes-validations:
+            - rule: has(self.organization_id) || (has(self.fieldRefs) && 'organization_id' in self.fieldRefs)
+              message: spec.organization_id is required (or set it from spec.fieldRefs.organization_id)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true
@@ -134,7 +120,6 @@ spec:
               atProvider:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
-                description: "What the API answers. Terraform's computed attributes: created_at, organization_id, updated_at"
               conditions:
                 type: array
                 items:

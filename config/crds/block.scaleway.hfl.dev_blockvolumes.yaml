@@ -51,6 +51,26 @@ spec:
               zone:
                 type: string
                 description: Fills {zone} in /block/v1/zones/{zone}/volumes/{volume_id}.
+              name:
+                type: string
+              perf_iops:
+                nullable: true
+                type: integer
+              project_id:
+                type: string
+              from_empty:
+                x-kubernetes-preserve-unknown-fields: true
+                description: Fixed. Give it a size. Set this or from_snapshot, not both.
+              from_snapshot:
+                x-kubernetes-preserve-unknown-fields: true
+                description: Fixed. Set this or from_empty, not both.
+              tags:
+                type: array
+                items:
+                  type: string
+              kms_key_id:
+                nullable: true
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -91,6 +111,10 @@ spec:
                       type: string
                       description: Default status.id.
             x-kubernetes-validations:
+            - rule: has(self.name) || (has(self.fieldRefs) && 'name' in self.fieldRefs) || (has(self.secretRefs) && 'name' in self.secretRefs)
+              message: spec.name is required (or set it from spec.fieldRefs.name or spec.secretRefs.name)
+            - rule: has(self.project_id) || (has(self.fieldRefs) && 'project_id' in self.fieldRefs) || (has(self.secretRefs) && 'project_id' in self.secretRefs)
+              message: spec.project_id is required (or set it from spec.fieldRefs.project_id or spec.secretRefs.project_id)
             - rule: has(self.zone) || (has(self.fieldRefs) && 'zone' in self.fieldRefs)
               message: spec.zone is required (or set it from spec.fieldRefs.zone)
           status:

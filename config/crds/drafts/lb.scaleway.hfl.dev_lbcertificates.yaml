@@ -37,7 +37,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "LbCertificate: DRAFT for Terraform's scaleway_lb_certificate, not reconciled (no controller runs for it). Open items: path: the best match /domain/v2beta1/ssl-certificates lacks the words lb; confirm it is this resource; update: no PUT or PATCH on /domain/v2beta1/ssl-certificates/{dns_zone}: every field would be create-only (confirm, or overrides.updates); fields from Terraform schema; confirm against API: customCertificate, lbId, letsencrypt, name"
+        description: "LbCertificate: DRAFT for Terraform's scaleway_lb_certificate, not reconciled (no controller runs for it). Open items: path: the best match /domain/v2beta1/ssl-certificates lacks the words lb; confirm it is this resource; update: no PUT or PATCH on /domain/v2beta1/ssl-certificates/{dns_zone}: every field would be create-only (confirm, or overrides.updates); path: /domain/v2beta1/ssl-certificates/{dns_zone} is DomainSslCertificate's already; a second kind there needs overrides.map or creates; fields from Terraform schema; confirm against API: customCertificate, lbId, letsencrypt, name"
         properties:
           apiVersion:
             type: string

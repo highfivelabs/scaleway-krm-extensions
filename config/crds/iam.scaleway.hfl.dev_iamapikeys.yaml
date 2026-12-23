@@ -48,6 +48,22 @@ spec:
           spec:
             type: object
             properties:
+              application_id:
+                nullable: true
+                type: string
+                description: Fixed. Set this or user_id, not both.
+              user_id:
+                nullable: true
+                type: string
+                description: Fixed. Set this or application_id, not both.
+              expires_at:
+                nullable: true
+                type: string
+              default_project_id:
+                nullable: true
+                type: string
+              description:
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -89,7 +105,7 @@ spec:
                       description: Default status.id.
               writeSecretRef:
                 type: object
-                description: "A Secret in this namespace to write what the API answers in access_key to, one key each; this object owns it. The API may answer them only when it creates the resource: without this they are lost. They are never in the status."
+                description: "A Secret in this namespace to write what the API answers in access_key, secret_key to, one key each; this object owns it. The API may answer them only when it creates the resource: without this they are lost. They are never in the status."
                 properties:
                   name:
                     type: string

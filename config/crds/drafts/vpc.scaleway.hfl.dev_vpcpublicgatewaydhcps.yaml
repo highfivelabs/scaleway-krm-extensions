@@ -37,7 +37,7 @@ spec:
     schema:
       openAPIV3Schema:
         type: object
-        description: "VpcPublicGatewayDhcp: DRAFT for Terraform's scaleway_vpc_public_gateway_dhcp, not reconciled (no controller runs for it). Open items: path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words dhcp, public; confirm it is this resource; fields from Terraform schema; confirm against API: address, dnsLocalName, dnsSearch, dnsServersOverride, enableDynamic, poolHigh, poolLow, pushDefaultRoute, pushDnsServer, rebindTimer, renewTimer, validLifetime"
+        description: "VpcPublicGatewayDhcp: DRAFT for Terraform's scaleway_vpc_public_gateway_dhcp, not reconciled (no controller runs for it). Open items: path: the best match /vpc-gw/v2/zones/{zone}/gateways lacks the words dhcp, public; confirm it is this resource; path: /vpc-gw/v2/zones/{zone}/gateways/{gateway_id} is VpcPublicGateway's already; a second kind there needs overrides.map or creates; fields from Terraform schema; confirm against API: address, dnsLocalName, dnsSearch, dnsServersOverride, enableDynamic, poolHigh, poolLow, pushDefaultRoute, pushDnsServer, rebindTimer, renewTimer, validLifetime"
         properties:
           apiVersion:
             type: string
