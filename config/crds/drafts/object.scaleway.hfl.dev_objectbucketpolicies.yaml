@@ -57,6 +57,8 @@ spec:
                 type: string
               region:
                 type: string
+              name:
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -98,6 +100,7 @@ spec:
                       description: Default status.id.
             required:
             - bucket
+            - name
             - policy_id
           status:
             type: object

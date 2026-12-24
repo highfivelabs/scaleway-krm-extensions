@@ -1,0 +1,3 @@
+resource,tier,category,rationale
+/iam/v1alpha1/rules,3,part-of-another-kind,"The rules of one policy, which IamPolicy holds in spec.rules and keeps in step."
+/instance/v1/zones/{zone}/placement_groups/{placement_group_id}/servers,3,part-of-another-kind,"The same membership as InstanceServer's placement_group, from the group's side. Both would undo each other."

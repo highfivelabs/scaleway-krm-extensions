@@ -1,0 +1,34 @@
+# Hand-written: the Transactional Email plan of a project. Every project has
+# one, so it is a setting: found in the list by its project, and changed by a
+# PATCH of the list's path, which calls offer_name name. Source: the
+# pinned spec (ListOfferSubscriptions, UpdateOfferSubscription).
+kind: TemOfferSubscription
+group: tem
+shape: settings
+params:
+  region:
+    type: string
+  project_id:
+    type: string
+    inBody: true
+fields:
+  offer_name:
+    type: string
+    enum: [essential, scale]
+required: [offer_name]
+sample:
+  region: fr-par
+  project_id: 550e8400-e29b-41d4-a716-446655440000
+  offer_name: scale
+serverFields:
+  subscribed_at: '2022-03-22T12:34:56.123456Z'
+  max_domains: 1
+read:
+  method: GET
+  path: /transactional-email/v1alpha1/regions/{region}/offer-subscriptions
+  query: {project_id: '{project_id}'}
+  find: {list: offer_subscriptions, field: project_id, param: project_id}
+update:
+  method: PATCH
+  path: /transactional-email/v1alpha1/regions/{region}/offer-subscriptions
+  request: {project_id: '{project_id}', name: '{offer_name}'}

@@ -51,6 +51,272 @@ spec:
               region:
                 type: string
                 description: Fills {region} in /k8s/v1/regions/{region}/clusters/{cluster_id}.
+              organization_id:
+                nullable: true
+                type: string
+              project_id:
+                nullable: true
+                type: string
+              type:
+                type: string
+                description: A change moves the cluster to that type, where the API allows it.
+              name:
+                type: string
+              description:
+                type: string
+              tags:
+                type: array
+                items:
+                  type: string
+              version:
+                type: string
+                description: In full (1.32.3). A change upgrades the control plane, not its pools. The API takes a later patch or the next minor version, and none before.
+              cni:
+                type: string
+                enum:
+                - unknown_cni
+                - cilium
+                - calico
+                - kilo
+                - none
+                - cilium_native
+                default: unknown_cni
+              pools:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    node_type:
+                      type: string
+                    placement_group_id:
+                      nullable: true
+                      type: string
+                    autoscaling:
+                      type: boolean
+                    size:
+                      type: integer
+                    min_size:
+                      nullable: true
+                      type: integer
+                    max_size:
+                      nullable: true
+                      type: integer
+                    container_runtime:
+                      type: string
+                      enum:
+                      - unknown_runtime
+                      - containerd
+                    autohealing:
+                      type: boolean
+                    tags:
+                      type: array
+                      items:
+                        type: string
+                    kubelet_args:
+                      type: object
+                      properties:
+                        <kubelet_argKey>:
+                          type: string
+                    upgrade_policy:
+                      type: object
+                      properties:
+                        max_unavailable:
+                          nullable: true
+                          type: integer
+                        max_surge:
+                          nullable: true
+                          type: integer
+                    zone:
+                      type: string
+                    root_volume_type:
+                      type: string
+                      enum:
+                      - default_volume_type
+                      - l_ssd
+                      - b_ssd
+                      - sbs_5k
+                      - sbs_15k
+                    root_volume_size:
+                      nullable: true
+                      type: integer
+                    public_ip_disabled:
+                      type: boolean
+                    security_group_id:
+                      nullable: true
+                      type: string
+                    labels:
+                      type: object
+                      properties:
+                        <labelKey>:
+                          type: string
+                    taints:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                          effect:
+                            type: string
+                            enum:
+                            - NoSchedule
+                            - PreferNoSchedule
+                            - NoExecute
+                    startup_taints:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                          effect:
+                            type: string
+                            enum:
+                            - NoSchedule
+                            - PreferNoSchedule
+                            - NoExecute
+                    private_network_id:
+                      nullable: true
+                      type: string
+                    max_termination_grace_period:
+                      nullable: true
+                      type: string
+                    user_data:
+                      type: object
+                      properties:
+                        <user_dataKey>:
+                          type: string
+                  required:
+                  - name
+                  - node_type
+                  - size
+                description: Used only to create the cluster.
+              autoscaler_config:
+                type: object
+                properties:
+                  scale_down_disabled:
+                    nullable: true
+                    type: boolean
+                  scale_down_delay_after_add:
+                    nullable: true
+                    type: string
+                  estimator:
+                    type: string
+                    enum:
+                    - unknown_estimator
+                    - binpacking
+                  expander:
+                    type: string
+                    enum:
+                    - unknown_expander
+                    - random
+                    - most_pods
+                    - least_waste
+                    - priority
+                    - price
+                  ignore_daemonsets_utilization:
+                    nullable: true
+                    type: boolean
+                  balance_similar_node_groups:
+                    nullable: true
+                    type: boolean
+                  expendable_pods_priority_cutoff:
+                    nullable: true
+                    type: integer
+                  scale_down_unneeded_time:
+                    nullable: true
+                    type: string
+                  scale_down_utilization_threshold:
+                    type: object
+                    properties:
+                      value:
+                        type: number
+                  max_graceful_termination_sec:
+                    nullable: true
+                    type: integer
+                  skip_nodes_with_local_storage:
+                    nullable: true
+                    type: boolean
+                  log_level:
+                    nullable: true
+                    type: integer
+              auto_upgrade:
+                type: object
+                properties:
+                  enable:
+                    type: boolean
+                  maintenance_window:
+                    type: object
+                    properties:
+                      start_hour:
+                        type: integer
+                      day:
+                        type: string
+                        enum:
+                        - any
+                        - monday
+                        - tuesday
+                        - wednesday
+                        - thursday
+                        - friday
+                        - saturday
+                        - sunday
+              feature_gates:
+                type: array
+                items:
+                  type: string
+              admission_plugins:
+                type: array
+                items:
+                  type: string
+              open_id_connect_config:
+                type: object
+                properties:
+                  issuer_url:
+                    type: string
+                  client_id:
+                    type: string
+                  username_claim:
+                    nullable: true
+                    type: string
+                  username_prefix:
+                    nullable: true
+                    type: string
+                  groups_claim:
+                    nullable: true
+                    type: array
+                    items:
+                      x-kubernetes-preserve-unknown-fields: true
+                  groups_prefix:
+                    nullable: true
+                    type: string
+                  required_claim:
+                    nullable: true
+                    type: array
+                    items:
+                      x-kubernetes-preserve-unknown-fields: true
+              apiserver_cert_sans:
+                type: array
+                items:
+                  type: string
+              private_network_id:
+                nullable: true
+                type: string
+              pod_cidr:
+                nullable: true
+                type: string
+              service_cidr:
+                nullable: true
+                type: string
+              service_dns_ip:
+                nullable: true
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -91,8 +357,12 @@ spec:
                       type: string
                       description: Default status.id.
             x-kubernetes-validations:
+            - rule: has(self.name) || (has(self.fieldRefs) && 'name' in self.fieldRefs) || (has(self.secretRefs) && 'name' in self.secretRefs)
+              message: spec.name is required (or set it from spec.fieldRefs.name or spec.secretRefs.name)
             - rule: has(self.region) || (has(self.fieldRefs) && 'region' in self.fieldRefs)
               message: spec.region is required (or set it from spec.fieldRefs.region)
+            - rule: has(self.version) || (has(self.fieldRefs) && 'version' in self.fieldRefs) || (has(self.secretRefs) && 'version' in self.secretRefs)
+              message: spec.version is required (or set it from spec.fieldRefs.version or spec.secretRefs.version)
           status:
             type: object
             x-kubernetes-preserve-unknown-fields: true

@@ -62,6 +62,8 @@ spec:
                 description: "Sensitive in Terraform: set it from a Secret (spec.secretRefs)."
               region:
                 type: string
+              organization_id:
+                type: string
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
@@ -104,6 +106,7 @@ spec:
             required:
             - deploymentId
             - name
+            - organization_id
             - password
             - user_id
           status:
